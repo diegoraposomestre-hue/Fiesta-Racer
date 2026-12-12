@@ -2358,7 +2358,7 @@ function x3_evGen(P){if(!Array.isArray(P.drg))return;P.drg=P.drg.filter(function
  var o=cr_offer(P,P.drg);o.st=Math.min(2,(o.st||0)+1);o.md='400';o.i=Math.round(o.i*1.5/5)*5;o.p=Math.round(o.p*2/5)*5;o.ev=1;P.drg.push(o)}
 var x3_rc=cr_race;cr_race=function(k,j){try{var P=x3_P();if(P&&k==='drag'&&P.drg[j]&&P.drg[j].ev&&!P.nt){P.nt=1;pn_dirty();ga_toast('Encontro de fim de semana: corre-se de noite.')}}catch(e){}x3_rc(k,j)};
 /* ---- dormir: dia novo traz avarias possíveis, encontros e patrocínio novo ---- */
-function x3_day(P){if(!pn_on())return;x3_avDay(P);x3_spW(P)}
+function x3_day(P){if(!pn_on())return;x3_spW(P)}
 var x3_do=cr_do;cr_do=function(a,id){var r=x3_do(a,id);try{var P=x3_P();if(P&&a==='buy'&&P.cars[id])x3_ach('car')}catch(e){console.error(e)}return r};
 var x3_of=cr_offers;cr_offers=function(P){var a=x3_of(P);try{if(pn_on()&&x3_we(P.dia)){var o=cr_offer(P,a);o.st=Math.min(2,(o.st||0)+1);o.md='400';o.i=Math.round(o.i*1.5/5)*5;o.p=Math.round(o.p*2/5)*5;o.ev=1;a.push(o)}}catch(e){}return a};
 /* ---- patrocínios: 3 objetivos por semana com prémio ---- */
@@ -2685,7 +2685,7 @@ var FAQ=[
  [['combust','gasole','gasolin','deposit','abastec','bomba','atest','litro'],'Cada carro tem o seu depósito. Gasta mais a fundo (o consumo segue a potência) e cada prova gasta ~0,8 L para ir à pista e aquecer. Abastece na Carreira → Oficina → Bomba. Sem combustível não podes correr e na Autoestrada o motor deixa de puxar.'],
  [['automatic','caixa','manual','trocar mudanc','mudancas sozinh'],'Em Opções → Caixa escolhes Manual ou Automática. A automática muda no sítio certo mas cada troca demora mais (0,4 s): perde cerca de 0,15 s nos 400 m face a trocas perfeitas.'],
  [['burnout','aquecer pneu','pneus quentes','queimar borracha','fumo'],'Antes de um drag, toca em Burnout: os pneus aquecem e agarram mais durante ~90 s (+2 % originais, +4 % desportivos, +8 % semi-slicks; metade à chuva). Gasta borracha.'],
- [['avari','injetor','maf','medidor de ar','egr entup','perde potencia','fumo preto'],'Ao dormir pode aparecer uma avaria no Fiesta (injetores, EGR com carvão ou medidor de ar), com sintoma e perda de potência. Vê e repara em Garagem → Diagnóstico.'],
+ [['avari','injetor','maf','medidor de ar','egr entup','perde potencia','fumo preto'],'As avarias vêm do uso: motor, turbo e embraiagem gastam-se a andar (mais a fundo e quente). Vê o estado e repara em Garagem → Diagnóstico.'],
  [['inspec','ipo','chumb','suborn','inspetor','gnr','multa','stop'],'A IPO do Fiesta faz-se na Oficina (35 €) e vale 30 dias. Sem catalisador, com a EGR desligada ou com a repro agressiva chumba. Podes "ajudar" o inspetor com 100 €: passa na maioria das vezes, mas se te apanham levas 600 € de multa. Com a IPO em atraso ou peças ilegais, a GNR pode multar-te depois de um drag.'],
  [['encontro','fim de semana','sexta','sabado','premio a dobrar'],'Sexta e sábado aparece um encontro noturno nos Drags: adversário mais forte, inscrição maior e prémio a dobrar.'],
  [['patrocin','objetivo','semana','meta'],'Em Carreira → Metas tens 3 objetivos de patrocínio por semana, cada um com prémio. Mudam ao fim de 7 dias.'],
