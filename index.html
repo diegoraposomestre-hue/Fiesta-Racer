@@ -2728,6 +2728,85 @@ function x10_init(){var st=document.createElement('style');st.textContent='#x10-
  document.addEventListener('pointerdown',x10_cdn,true);document.addEventListener('pointerup',x10_cup,true);document.addEventListener('pointercancel',x10_cup,true);
  window.addEventListener('hashchange',function(){if(X10.b)x10_end(true)})}
 
+/* ---------- passo 21: sandbox (só no jogo gerado com window.SANDBOX; nos outros não faz nada) ---------- */
+function x11_on(){return !!window.SANDBOX}
+var X11_EUR=9999999;
+/* todos os carros do stand abertos desde o início */
+if(x11_on())CR_ST.forEach(function(s){s[2]=0});
+/* desbloqueia tudo uma vez por perfil: peças, carros, pneus, pinturas e jantes */
+function x11_unlock(P){if(P.x11)return;P.x11=1;
+ GA_P.forEach(function(q){P.own[q.k]=q.o.map(function(){return 1})});
+ CR_ST.forEach(function(s){if(!P.cars[s[0]])P.cars[s[0]]={st:0,h:100}});
+ try{[4].concat(CR_ST.map(function(s){return s[0]})).forEach(function(id){var c=pn_car(P,id);PN_T.forEach(function(t,j){if(c.mm[j]==null)c.mm[j]=t.mm})})}catch(e){}
+ try{var e=x3_es(P);e.po=X3_PT.map(function(){return 1});e.jo=X3_JT.map(function(){return 1})}catch(e){}
+ P.drg=null}
+/* dinheiro infinito e depósito sempre cheio */
+var x11_P=cr_P;cr_P=function(n){var P=x11_P(n);if(x11_on()&&P){x11_unlock(P);P.eur=X11_EUR}return P};
+var x11_fg=fu_get;fu_get=function(P,id){if(x11_on()){if(!(id>=100))id=4;if(!P.fu||typeof P.fu!=='object'||Array.isArray(P.fu))P.fu={};P.fu[id]=fu_cap(id);return fu_cap(id)}return x11_fg(P,id)};
+/* qualquer boss pode ser desafiado, por qualquer ordem e quantas vezes quiseres */
+var x11_co=cr_cardO;cr_cardO=function(o,P,i,k,lock,won){if(x11_on()&&k==='boss'){lock=false;won=false}return x11_co(o,P,i,k,lock,won)};
+var x11_rc=cr_race;cr_race=function(k,j){if(x11_on()&&k==='boss'){var P=cr_P();P.boss=j}return x11_rc(k,j)};
+function x11_init(){if(!x11_on())return;var st=document.createElement('style');
+ st.textContent='#v-inicio .x11-fc{display:block;order:8;margin-top:6px;font:700 13px "Silkscreen",ui-monospace,monospace;color:#17181c;background:#f2a33a;border-radius:6px;padding:3px 10px;align-self:center}';document.head.appendChild(st);
+ var lg=document.querySelector('#v-inicio .gm-lg');if(lg)lg.insertAdjacentHTML('beforeend','<span class="x11-fc">Sandbox</span>');
+ try{localStorage.setItem('jogo-tut','1')}catch(e){}
+ try{var P=cr_P();if(P){P.drg=cr_offers(P);cr_save();cr_ui()}}catch(e){console.error(e)}}
+
+/* ---------- passo 22: música dos menus e som dos toques ---------- */
+/* Contexto de áudio próprio (não mexe no som do motor nem no ralenti LP). Arranca no 1.º toque (o browser não deixa antes). */
+var X12={c:null,mg:null,cg:null,nz:null,on:false,st:0,t0:0,lp:0,ti:0,want:false,hid:false,sus:0};
+function x12_q(k,d){try{var v=localStorage.getItem(k);return v===null?d:v==='1'}catch(e){return d}}
+function x12_w(k,v){try{localStorage.setItem(k,v?'1':'0')}catch(e){}}
+function x12_mus(){return x12_q('jogo-mus',true)}
+function x12_clk(){return x12_q('jogo-clk',true)}
+function x12_ctx(){if(X12.c)return X12.c;try{var AC=window.AudioContext||window.webkitAudioContext,C=new AC(),cp=C.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=4;cp.connect(C.destination);
+ var mg=C.createGain();mg.gain.value=0;mg.connect(cp);var cg=C.createGain();cg.gain.value=.9;cg.connect(cp);
+ var dl=C.createDelay(1),fb=C.createGain(),dw=C.createGain(),df=C.createBiquadFilter();dl.delayTime.value=60/104*.75;fb.gain.value=.28;dw.gain.value=.22;df.type='lowpass';df.frequency.value=2600;dl.connect(df);df.connect(fb);fb.connect(dl);df.connect(dw);dw.connect(mg);
+ var L=C.sampleRate,b=C.createBuffer(1,L,L),d=b.getChannelData(0);for(var i=0;i<L;i++)d[i]=Math.random()*2-1;
+ X12.c=C;X12.mg=mg;X12.cg=cg;X12.nz=b;X12.dl=dl}catch(e){X12.c=null}return X12.c}
+/* ---- música: synthwave em pixel, original, 104 bpm, 8 compassos em lá menor ---- */
+var X12_BPM=104,X12_S=60/X12_BPM/4;
+var X12_CH=[[45,0],[41,1],[48,1],[43,1],[45,0],[41,1],[38,0],[40,1]];/* raiz (midi) e 0=menor 1=maior: Am F C G Am F Dm E */
+var X12_LD=[[[0,76,3],[3,74,1],[4,72,2],[6,74,2],[8,76,6],[14,79,2]],[[0,77,4],[4,76,2],[6,74,2],[8,72,8]],[[0,72,3],[3,74,1],[4,76,2],[6,79,2],[8,84,6],[14,83,2]],[[0,83,4],[4,81,2],[6,79,2],[8,74,8]],
+ [[0,76,3],[3,74,1],[4,72,2],[6,74,2],[8,76,4],[12,81,4]],[[0,84,4],[4,81,2],[6,77,2],[8,76,8]],[[0,74,3],[3,76,1],[4,77,2],[6,81,2],[8,79,4],[12,77,4]],[[0,76,6],[6,75,2],[8,76,8]]];
+function x12_f(m){return 440*Math.pow(2,(m-69)/12)}
+function x12_tone(t,m,len,ty,vol,cut,echo){var C=X12.c,o=C.createOscillator(),g=C.createGain(),f=C.createBiquadFilter();o.type=ty;o.frequency.value=x12_f(m);f.type='lowpass';f.frequency.value=cut;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.setTargetAtTime(vol*.6,t+.02,.08);g.gain.setTargetAtTime(0,t+len,.04);o.connect(f);f.connect(g);g.connect(X12.mg);if(echo)g.connect(X12.dl);o.start(t);o.stop(t+len+.3)}
+function x12_noise(t,len,vol,hp,ty){var C=X12.c,s=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();s.buffer=X12.nz;f.type=ty||'highpass';f.frequency.value=hp;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f);f.connect(g);g.connect(X12.mg);s.start(t,Math.random()*.5);s.stop(t+len+.02)}
+function x12_kick(t){var C=X12.c,o=C.createOscillator(),g=C.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(X12.mg);o.start(t);o.stop(t+.27)}
+function x12_step(n,t){var bar=Math.floor(n/16)%8,s=n%16,lp=Math.floor(n/128),ch=X12_CH[bar],r=ch[0],iv=[0,ch[1]?4:3,7];
+ /* baixo: colcheias a saltar de oitava */
+ if(s%2===0)x12_tone(t,r-12+(s%4===2?12:0),X12_S*1.6,'sawtooth',.2,520,false);
+ /* pad: acorde ao longo do compasso */
+ if(s===0)iv.forEach(function(k){x12_tone(t,r+12+k,X12_S*15,'triangle',.05,1400,false)});
+ /* arpejo a partir da 2.ª volta */
+ if(lp>=1){var ar=[0,1,2,3,2,1,0,1],k=ar[s%8],m=r+24+(k===3?12:iv[k]);x12_tone(t,m,X12_S*.8,'square',.035,2200,true)}
+ /* bateria: só chimbal na 1.ª volta */
+ if(s%4===2)x12_noise(t,.05,.12,7000);
+ if(lp>=1){if(s===0||s===8||(s===10&&bar%4===3))x12_kick(t);if(s===4||s===12){x12_noise(t,.18,.35,1800,'bandpass');x12_tone(t,57,.05,'triangle',.12,900,false)}if(s%2===1)x12_noise(t,.025,.05,9000)}
+ /* melodia nas voltas ímpares */
+ if(lp%2===1)X12_LD[bar].forEach(function(q){if(q[0]===s)x12_tone(t,q[1],X12_S*q[2]*.92,'square',.06,3200,true)})}
+function x12_tick(){var C=X12.c;if(!C||!X12.on)return;while(X12.t0<C.currentTime+.15){x12_step(X12.st,X12.t0);X12.st++;X12.t0+=X12_S}}
+function x12_scr(){var h=location.hash;return !(h==='#pista'||h==='#autoestrada'||h==='#banco')}
+function x12_upd(){var want=x12_mus()&&x12_scr()&&!X12.hid&&X12.un,C=X12.c;if(!C){if(!want)return;if(!x12_ctx())return;C=X12.c}
+ var t=C.currentTime;if(want&&!X12.on){X12.on=true;clearTimeout(X12.sus);if(C.state==='suspended')C.resume();X12.st=0;X12.t0=C.currentTime+.08;X12.mg.gain.cancelScheduledValues(t);X12.mg.gain.setValueAtTime(X12.mg.gain.value,t);X12.mg.gain.linearRampToValueAtTime(.9,t+1.2);if(!X12.ti)X12.ti=setInterval(x12_tick,30)}
+ else if(!want&&X12.on){X12.on=false;X12.mg.gain.cancelScheduledValues(t);X12.mg.gain.setTargetAtTime(0,t,.15);clearTimeout(X12.sus);X12.sus=setTimeout(function(){if(!X12.on&&X12.c&&X12.c.state==='running'&&!X12.ck)X12.c.suspend()},1500)}}
+/* ---- som dos toques ---- */
+var X12_SEL='button,a[href],select,summary,label,[data-gm],[data-cr],[data-gx],[data-tab],[role=button],.gx-b,.cx-go,.cr-go';
+function x12_blip(k){if(!x12_clk()||!x12_ctx())return;var C=X12.c;if(C.state==='suspended')C.resume();X12.ck=1;clearTimeout(X12.ckT);X12.ckT=setTimeout(function(){X12.ck=0;x12_upd()},600);
+ var t=C.currentTime+.005,o=C.createOscillator(),g=C.createGain(),f=C.createBiquadFilter(),a=k==='no'?[220,160]:k==='back'?[660,440]:[880,1320];o.type='square';f.type='lowpass';f.frequency.value=3000;
+ o.frequency.setValueAtTime(a[0],t);o.frequency.setValueAtTime(a[1],t+(k==='no'?.07:.035));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.004);g.gain.setValueAtTime(.16,t+(k==='no'?.12:.06));g.gain.linearRampToValueAtTime(0,t+(k==='no'?.16:.085));
+ o.connect(f);f.connect(g);g.connect(X12.cg);o.start(t);o.stop(t+.2)}
+function x12_drive(){var h=location.hash;if(h!=='#pista'&&h!=='#autoestrada'&&h!=='#banco')return false;try{return dr_G.st==='run'||dr_G.st==='count'||h==='#banco'&&DY&&DY.thr>0}catch(e){return false}}
+/* ---- opções ---- */
+var x12_op=gm_opWin;gm_opWin=function(){x12_op.apply(this,arguments);try{var b=document.querySelector('#gm-md [data-gm=som]'),r=b&&b.closest('.gm-op');if(!r)return;var m=x12_mus(),c=x12_clk();
+ r.insertAdjacentHTML('afterend','<div class="gm-op"><span>Música</span><button type="button" class="gm-tg'+(m?' on':'')+'" data-x12="mus">'+(m?'Ligada':'Desligada')+'</button></div><div class="gm-op"><span>Som dos toques</span><button type="button" class="gm-tg'+(c?' on':'')+'" data-x12="clk">'+(c?'Ligado':'Desligado')+'</button></div>')}catch(e){console.error(e)}};
+function x12_init(){
+ document.addEventListener('pointerdown',function(e){X12.un=true;var el=e.target.closest&&e.target.closest(X12_SEL);if(el&&!x12_drive()){var dis=el.disabled||el.getAttribute('aria-disabled')==='true';x12_blip(dis?'no':el.dataset.gm==='back'?'back':'')}x12_upd()},true);
+ document.addEventListener('click',function(e){var b=e.target.closest('[data-x12]');if(!b)return;var k=b.dataset.x12;if(k==='mus')x12_w('jogo-mus',!x12_mus());else x12_w('jogo-clk',!x12_clk());x12_upd();gm_opWin()});
+ window.addEventListener('hashchange',function(){setTimeout(x12_upd,0)});
+ document.addEventListener('visibilitychange',function(){X12.hid=document.hidden;x12_upd()})}
+
 try{cr_init()}catch(e){var crE=document.getElementById('cr');if(crE)crE.textContent='A carreira não arrancou ('+String(e&&e.message).slice(0,90)+').'}
 try{gm_init()}catch(e){console.error(e)}
 try{px_init()}catch(e){console.error(e)}
@@ -2746,6 +2825,8 @@ try{x7_init()}catch(e){console.error(e)}
 try{x8_init()}catch(e){console.error(e)}
 try{x9_init()}catch(e){console.error(e)}
 try{x10_init()}catch(e){console.error(e)}
+try{x11_init()}catch(e){console.error(e)}
+try{x12_init()}catch(e){console.error(e)}
 try{(function(){var pk=document.getElementById('gx-park');[document.querySelector('.ga-chc'),document.getElementById('ga-warn'),document.getElementById('ga-hl')].forEach(function(n){if(n)pk.appendChild(n)})})();gx_init()}catch(e){console.error(e)}
 try{ae_init()}catch(e){var aeE=document.getElementById('dr-sub');if(aeE)aeE.textContent='A autoestrada não arrancou ('+String(e&&e.message).slice(0,90)+').'}
 
