@@ -2792,6 +2792,8 @@ function x12_upd(){var want=x12_mus()&&x12_scr()&&!X12.hid&&X12.un,C=X12.c;if(!C
  var t=C.currentTime;if(want&&!X12.on){X12.on=true;clearTimeout(X12.sus);if(C.state==='suspended')C.resume();X12.st=0;X12.t0=C.currentTime+.08;X12.mg.gain.cancelScheduledValues(t);X12.mg.gain.setValueAtTime(X12.mg.gain.value,t);X12.mg.gain.linearRampToValueAtTime(.9,t+1.2);if(!X12.ti)X12.ti=setInterval(x12_tick,30)}
  else if(!want&&X12.on){X12.on=false;X12.mg.gain.cancelScheduledValues(t);X12.mg.gain.setTargetAtTime(0,t,.15);clearTimeout(X12.sus);X12.sus=setTimeout(function(){if(!X12.on&&X12.c&&X12.c.state==='running'&&!X12.ck)X12.c.suspend()},1500)}}
 /* ---- som dos toques ---- */
+/* comandos de condução não fazem clique: pedais, embraiagem, mudanças, faixas, pedal e mudanças do banco, botões do duelo */
+var X12_NO='#dr-pad,#cl-b,#pd,#gs,.x4-bt';
 var X12_SEL='button,a[href],select,summary,label,[data-gm],[data-cr],[data-gx],[data-tab],[role=button],.gx-b,.cx-go,.cr-go';
 function x12_blip(k){if(!x12_clk()||!x12_ctx())return;var C=X12.c;if(C.state==='suspended')C.resume();X12.ck=1;clearTimeout(X12.ckT);X12.ckT=setTimeout(function(){X12.ck=0;x12_upd()},600);
  var t=C.currentTime+.005,o=C.createOscillator(),g=C.createGain(),f=C.createBiquadFilter(),a=k==='no'?[220,160]:k==='back'?[660,440]:[880,1320];o.type='square';f.type='lowpass';f.frequency.value=3000;
@@ -2802,7 +2804,7 @@ function x12_drive(){var h=location.hash;if(h!=='#pista'&&h!=='#autoestrada'&&h!
 var x12_op=gm_opWin;gm_opWin=function(){x12_op.apply(this,arguments);try{var b=document.querySelector('#gm-md [data-gm=som]'),r=b&&b.closest('.gm-op');if(!r)return;var m=x12_mus(),c=x12_clk();
  r.insertAdjacentHTML('afterend','<div class="gm-op"><span>Música</span><button type="button" class="gm-tg'+(m?' on':'')+'" data-x12="mus">'+(m?'Ligada':'Desligada')+'</button></div><div class="gm-op"><span>Som dos toques</span><button type="button" class="gm-tg'+(c?' on':'')+'" data-x12="clk">'+(c?'Ligado':'Desligado')+'</button></div>')}catch(e){console.error(e)}};
 function x12_init(){
- document.addEventListener('pointerdown',function(e){X12.un=true;var el=e.target.closest&&e.target.closest(X12_SEL);if(el&&!x12_drive()){var dis=el.disabled||el.getAttribute('aria-disabled')==='true';x12_blip(dis?'no':el.dataset.gm==='back'?'back':'')}x12_upd()},true);
+ document.addEventListener('pointerdown',function(e){X12.un=true;var el=e.target.closest&&e.target.closest(X12_SEL);if(el&&!el.closest(X12_NO)){var dis=el.disabled||el.getAttribute('aria-disabled')==='true';x12_blip(dis?'no':el.dataset.gm==='back'?'back':'')}x12_upd()},true);
  document.addEventListener('click',function(e){var b=e.target.closest('[data-x12]');if(!b)return;var k=b.dataset.x12;if(k==='mus')x12_w('jogo-mus',!x12_mus());else x12_w('jogo-clk',!x12_clk());x12_upd();gm_opWin()});
  window.addEventListener('hashchange',function(){setTimeout(x12_upd,0)});
  document.addEventListener('visibilitychange',function(){X12.hid=document.hidden;x12_upd()})}
