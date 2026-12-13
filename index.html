@@ -2618,7 +2618,7 @@ function x7_init(){var st=document.createElement('style');st.textContent='.x7-ls
 
 /* ---------- passo 18: fumo só nos diesel + reiniciar progresso com 3 seguranças e "desfazer" durante 7 dias ---------- */
 function x7_dz(c){if(!c)return false;if(c.id>=100){var o=OPP[c.id-100];return !!(o&&o.f==='d')}return true}
-function x7_opSm(c){return x7_dz(c)?Math.min(.6,.08+.22*(+c.st||0)):0}
+function x7_opSm(c){return x7_dz(c)?Math.min(.6,.08+.22*Math.floor((c.tn||0)/1000)):0}
 var X8={t:0,hold:null,K:'fr-desfazer',KEEP:/^jogo-(nome|fs|dyv|gfx|som|tema|ajm|tut-.*)$/};
 function x8_und(){try{var o=JSON.parse(localStorage.getItem(X8.K)||'null');if(o&&o.c&&Date.now()-o.t<7*864e5)return o;if(o)localStorage.removeItem(X8.K)}catch(e){}return null}
 function x8_dt(t){var d=new Date(t+7*864e5);return d.getDate()+'/'+(d.getMonth()+1)}
@@ -2644,6 +2644,40 @@ function x8_init(){var st=document.createElement('style');st.textContent='.x8-b{
   if(a==='rs'){var now=Date.now(),hn=$('#x8-hn');if(now-X8.t<450){X8.t=0;x8_ask()}else{X8.t=now;if(hn){hn.hidden=false;clearTimeout(X8.ht);X8.ht=setTimeout(function(){hn.hidden=true},2500)}}}
   else if(a==='no')gm_close();else if(a==='yes')x8_last();else if(a==='und')x8_undo();else if(a==='und2')x8_undo2()})}
 
+/* ---------- passo 19: rateres e chamas nos carros a gasolina (depende do carro e do stage) ---------- */
+function x9_pp(c){if(!c||!(c.id>=100))return 0;var o=OPP[c.id-100];if(!o||o.f==='d')return 0;var st=Math.floor((c.tn||0)/1000),b=cr_ty(o)===1?.15:.06;if(o.vt)b+=.04;return Math.min(1,b+.28*st)}
+function x9_lb(p){return p<.1?'Quase nunca':p<.3?'Alguns rateres a desacelerar':p<.6?'Rateres e chamas pequenas':'Muitos rateres e chamas grandes'}
+var X9={nz:null,n:0};
+function x9_snd(c,s){var A=AUD;if(!A||!SON||!A.ox||X9.n>6)return;try{var C=A.c,t=C.currentTime,G=dr_G,pc=dr_pc(),me=c===pc,dx=c.x-pc.x,vol=(me?.9:.65/(1+(dx*dx+12)/250))*(.35+.65*s);if(vol<.02)return;
+ if(!X9.nz){X9.nz=C.createBuffer(1,Math.round(C.sampleRate*.12),C.sampleRate);var d=X9.nz.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ var n=C.createBufferSource(),bp=C.createBiquadFilter(),g=C.createGain(),o=C.createOscillator(),og=C.createGain(),out=C.createGain(),pn=C.createStereoPanner?C.createStereoPanner():null;
+ n.buffer=X9.nz;n.playbackRate.value=.8+Math.random()*.5;bp.type='bandpass';bp.frequency.value=900+1700*Math.random()+600*s;bp.Q.value=.9;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1.3,t+.003);g.gain.exponentialRampToValueAtTime(.001,t+.05+.05*s);
+ o.type='sine';o.frequency.setValueAtTime(95+40*Math.random(),t);o.frequency.exponentialRampToValueAtTime(45,t+.08);og.gain.setValueAtTime(.9*s+.2,t);og.gain.exponentialRampToValueAtTime(.001,t+.09);
+ out.gain.value=vol;n.connect(bp);bp.connect(g);g.connect(out);o.connect(og);og.connect(out);if(pn){pn.pan.value=me?0:Math.max(-.7,Math.min(.7,dx/40));out.connect(pn);pn.connect(A.ox)}else out.connect(A.ox);
+ X9.n++;n.start(t);o.start(t);n.stop(t+.12);o.stop(t+.11);o.onended=function(){X9.n--;try{out.disconnect()}catch(e){}}}catch(e){}}
+function x9_pop(c,s){var G=dr_G;X9.cnt=(X9.cnt||0)+1;c._cnt=(c._cnt||0)+1;c._fl=Math.max(c._fl||0,.05+.09*s);c._fs=Math.max(c._fs||0,s);x9_snd(c,s);
+ if(G.ae||G.pt.length>320)return;var x0=c.x-dr_K.len-.05,n=1+Math.round(3*s);
+ for(var i=0;i<n;i++){var y=Math.round(150+90*Math.random()*(1-s*.5));G.pt.push({x:x0-Math.random()*.2*s,y:.24+Math.random()*.06,vx:-2.5-3.5*s*Math.random(),vy:.05+Math.random()*.25,r:.08+.22*s*(.4+Math.random()*.6),life:1,k:7-3*s,l:c.lane,c:'rgba(255,'+y+','+(i===0?120:30)+',',a:.95})}
+ if(s>.55)G.pt.push({x:x0-.15,y:.27,vx:-4,vy:.15,r:.3+.25*s,life:1,k:4.5,l:c.lane,c:'rgba(255,110,20,',a:.7})}
+function x9_tick(dt){var G=dr_G;if(!G.cars||PZ)return;G.cars.forEach(function(c){var p=x9_pp(c);if(c._fl>0)c._fl-=dt;if(p<=0||c.gh){c._pt=c.thr;c._pg=c.g;return}
+ var K=c.K||dr_K,run=(c.go||G.ae)&&c.v>3;
+ if(run){
+  if((c._pt||0)>.7&&c.thr<.35&&c.rpm>3200)c._pb=.2+.9*p;
+  if(c._pg&&c.g>c._pg&&c.rpm>2500&&Math.random()<.25+p)c._pb=Math.max(c._pb||0,.08+.3*p);
+  if(c.thr>.8&&c.rpm>=K.lim-80&&Math.random()<p*dt*9)x9_pop(c,p*(.6+.5*Math.random()));
+  if(c._pb>0){c._pb-=dt;if(Math.random()<(5+15*p)*dt)x9_pop(c,Math.min(1,p*(.5+.7*Math.random())))}}
+ c._pt=c.thr;c._pg=c.g})}
+var x9_up=dr_upd;dr_upd=function(rdt){x9_up(rdt);try{x9_tick(rdt*(dr_G.st==='run'?(dr_G.ts||1):1))}catch(e){}};
+/* vista de trás: a chama sai do escape, à frente do carro */
+var x9_rc=dr_rearCar;dr_rearCar=function(x,X0,by,w,c,dk){x9_rc(x,X0,by,w,c,dk);try{if(!c||!(c._fl>0)||c.gh)return;var s=c._fs||.3,r=w*(.05+.14*s)*(.7+.6*Math.random()),ex=X0-w*.3,ey=by-w*.07,gr=x.createRadialGradient(ex,ey,0,ex,ey,r);
+ gr.addColorStop(0,'rgba(255,250,200,.95)');gr.addColorStop(.35,'rgba(255,190,60,.85)');gr.addColorStop(.7,'rgba(255,90,20,.5)');gr.addColorStop(1,'rgba(255,60,0,0)');x.fillStyle=gr;x.beginPath();x.arc(ex,ey,r,0,6.2832);x.fill();if(c._fl<.02)c._fs=0}catch(e){}};
+/* noite: a chama brilha por cima do escuro (mesma camada dos faróis) */
+var x9_pl=pn_lights;pn_lights=function(x){x9_pl(x);try{PN_LT.forEach(function(q){var c=q.c;if(!c||!(c._fl>0)||c.gh)return;var s=c._fs||.3,f=.75+.5*Math.random();
+ if(q.v==='r'){var w=q.w,ex=q.x-w*.3,ey=q.y-w*.07;pn_glow(x,ex,ey,w*(.25+.35*s)*f,'255,120,30',.45);pn_glow(x,ex,ey,w*(.06+.1*s)*f,'255,230,150',.95)}
+ else if(q.v==='s'){var L=q.L,H=q.H,ex2=q.x-L*.99,ey2=q.y-H*.14;pn_glow(x,ex2-H*.2*s,ey2,H*(.5+.6*s)*f,'255,120,30',.45);pn_glow(x,ex2-H*.15*s,ey2,H*(.1+.18*s)*f,'255,235,160',.95);pn_glow(x,ex2,q.y,H*(.6+.5*s),'255,140,40',.18)}})}catch(e){}};
+function x9_init(){}
+
 try{cr_init()}catch(e){var crE=document.getElementById('cr');if(crE)crE.textContent='A carreira não arrancou ('+String(e&&e.message).slice(0,90)+').'}
 try{gm_init()}catch(e){console.error(e)}
 try{px_init()}catch(e){console.error(e)}
@@ -2660,6 +2694,7 @@ try{x5_init()}catch(e){console.error(e)}
 try{x6_init()}catch(e){console.error(e)}
 try{x7_init()}catch(e){console.error(e)}
 try{x8_init()}catch(e){console.error(e)}
+try{x9_init()}catch(e){console.error(e)}
 try{(function(){var pk=document.getElementById('gx-park');[document.querySelector('.ga-chc'),document.getElementById('ga-warn'),document.getElementById('ga-hl')].forEach(function(n){if(n)pk.appendChild(n)})})();gx_init()}catch(e){console.error(e)}
 try{ae_init()}catch(e){var aeE=document.getElementById('dr-sub');if(aeE)aeE.textContent='A autoestrada não arrancou ('+String(e&&e.message).slice(0,90)+').'}
 
@@ -2848,6 +2883,7 @@ var FAQ=[
  [['escape','ponteira','silencios','linha','som do carro','barulh','ronco'],'O escape compra-se na Loja (Linha esc.) e monta-se na Garagem → Escape. A ponteira só muda o som; a linha inox dá ~1 a 2 % em cima; a linha completa dá até ~4 % com repro, mas ronca na autoestrada e chumba na inspeção por ruído.'],
  [['afin','afinar o turbo','afino','no dyno','no banco','pressao','pressão','injec','boost','mapa'],'A centralina tem 3 repros: conservadora e agressiva (mapas fixos) e a Repro à medida (550 €). Só com a à medida, no Banco com "Carro da garagem", tens a Afinação: pressão do turbo (−0,2 a +0,4 bar) e injeção (−10 a +20 %). Mais pressão gasta o turbo; mais injeção sem ar a acompanhar dá fumo preto e aquece os pistões. O aviso por baixo diz se é seguro.'],
  [['fumo','fumar','fumaca','fumaça','nuvem','opacidade'],'Cada peça soma ou tira fumo: repro, injetores maiores, decat, falta de intercooler e injeção afinada a mais dão fumo; turbo maior com repro, intercooler e EGR desligada tiram. Turbo ou pistões gastos queimam óleo. Vê a lista em Garagem → Diagnóstico → Fumo a fundo. A partir de "Muito" chumba na inspeção.'],
+ [['rater','chama','fogo','estalo','pipoca','backfire','pops'],'Os carros a gasolina fazem rateres e deitam chamas pelo escape quando largas o acelerador em rotação alta, ao meter mudança e no limitador. De série quase não fazem; cada stage (mapa mais rico e escape mais livre) faz muito mais, e os turbo mais ainda. À noite as chamas iluminam a estrada. Os diesel não fazem: deitam fumo.'],
  [['desafi','fantasma','codigo de desafio','partilh','amigo','contra o'],'Em Carreira → Drags há o Desafio: "Partilhar" gera um código com o teu melhor 400 m; quem o colar em "Correr contra um código" corre contra o teu fantasma, com o teu carro e tempo. Sem dinheiro em jogo; ganha o melhor tempo nos 400 m.'],
  [['luz','verde','vermelha','arvore','arranque','arrancar','partida','queimar'],'No drag, espera pela árvore de luzes: arranca quando acende o VERDE. Se arrancares antes, queimas a partida e perdes.'],
  [['drag','correr','corrida','adversario','inscricao'],'Em Correr escolhes um adversário e pagas a inscrição. É uma corrida em reta: quem chegar primeiro ganha o prémio. O cartão mostra a dificuldade: escolhe os "Fácil" (verde) — os Difícil quase sempre perdes.'],
