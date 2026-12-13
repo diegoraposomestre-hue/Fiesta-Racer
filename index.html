@@ -1158,7 +1158,7 @@ x.fillStyle=ink;x.font=F(600,th*.4);x.fillText(G.md==='vmax'&&c.done?fm(c.res,1)
 x.fillStyle=mute;x.font=F(500,Math.max(11,th*.17));var l2=Math.round(c.x)+' m';if(G.gc&&cs.length===1){var gdx=Math.round(c.x-G.gc.x);l2+=' · fantasma '+(gdx===0?'lado a lado':(gdx>0?'+':'−')+Math.abs(gdx)+' m')}if(cs.length>1){var o=cs[1],d=c.x-o.x;l2+=' · '+(Math.abs(d)<.5?'empatados':(d>0?'à frente ':'atrás ')+fm(Math.abs(d),1)+' m')}x.fillText(l2,22,12+th*.9);
 px_tree(x,W,H,c);
 /* mensagens */
-var msg='';if(G.st==='idle')msg=G.pl===0?'Carrega em Começar':'Carrega em Começar para ver';else if(G.st==='count'&&G.pl===0)msg=G.md==='80'?'A 80 km/h em 5.ª: reduz se quiseres':(window.FACIL||dr_G.cars&&dr_G.cars[0]&&dr_G.cars[0].auto?'Segura o acelerador no verde':'Larga a embraiagem no verde');if(G.msgT>0)msg=G.msg;if(G.st==='count'&&(G.tc||0)>=1.2&&!(cs[0]&&cs[0].red))msg='';
+var msg='';if(G.st==='idle')msg=G.pl===0?(x14_msg()!=null?x14_msg():'Carrega em Começar'):'Carrega em Começar para ver';else if(G.st==='count'&&G.pl===0)msg=G.md==='80'?'A 80 km/h em 5.ª: reduz se quiseres':(window.FACIL||dr_G.cars&&dr_G.cars[0]&&dr_G.cars[0].auto?'Segura o acelerador no verde':'Larga a embraiagem no verde');if(G.msgT>0)msg=G.msg;if(G.st==='count'&&(G.tc||0)>=1.2&&!(cs[0]&&cs[0].red))msg='';
 if(G.st==='end'){var r=cs[0];msg=cs.length>1&&cs.some(function(c){return c.dnf})?(G.fin?'Ganhou: '+dr_name(G.fin.w.id,1):'Avariou'):cs.length>1&&G.fin?(cs[0].res&&cs[1].res&&Math.abs(cs[0].res-cs[1].res)<.005?'Empate':'Ganhou: '+dr_name(G.fin.w.id,1)):(r.dnf?'Avariou':G.md==='vmax'?fm(r.res,1)+' km/h':fm(r.res,2)+' s')}
 if(msg){x.font=F(600,Math.max(15,Math.min(W*.05,28)));var mw=x.measureText(msg).width+28,my=H*.47;x.fillStyle=pan;dr_rr(x,W/2-mw/2,my-22,mw,44,12);x.fill();x.fillStyle=ink;x.textAlign='center';x.textBaseline='middle';x.fillText(msg,W/2,my)}}
 function dr_parts(dt){var G=dr_G;G.pt.forEach(function(p){p.life-=dt*p.k;p.x+=p.vx*dt;p.y+=p.vy*dt});G.pt=G.pt.filter(function(p){return p.life>0});
@@ -1486,7 +1486,7 @@ if(me.dnf||me.red)r='d';else if(ot&&ot.dnf)r='v';else if(ot&&Math.abs(me.res-ot.
 var bs=c.k==='boss',q=cr_fin(r);if(!q)return;var t=r==='v'?(bs?'Boss vencido!':'Ganhaste'):r==='e'?'Empate: devolvem a inscrição':me.red?'Queimaste a partida (luz vermelha): perdeste a inscrição':me.dnf?'Avariaste: perdeste a inscrição':'Perdeste a inscrição';
 $('#dr-res').insertAdjacentHTML('afterbegin','<div class="cr-rb '+(r==='v'?'ok':r==='e'?'eq':'bad')+'"><b>'+(bs?'Campanha':'Drag')+' · '+t+'</b><span>'+cr_g(q.g)+' · ficas com '+cr_e(q.eur)+'</span>'+(q.un?'<span>'+cr_h(q.un)+'</span>':'')+(q.w?'<span>'+cr_h(q.w)+'</span>':'')+'<button type="button" class="cr-go" data-cr="back">Voltar à carreira</button></div>');G.crE=true;$('#dr-go').textContent='Voltar à carreira'}
 function cr_pb(){var e=$('#cr-pb');if(!e)return;var c=dr_G.cr,P=c&&CR?CR.p[c.pl]:null,o=P?(c.k==='boss'?CR_BS[c.j]:P.drg&&P.drg[c.j]):null;
-if(c&&o){e.className='cr-pb on';e.innerHTML='<b>'+(c.k==='boss'?'Boss '+cr_h(o.nm)+' · ':'Drag · ')+dr_mdName(c.md)+' contra o '+cr_h(dr_name(o.id,1))+(o.st?' Stage '+o.st:'')+'</b><span>Inscrição '+cr_e(o.i)+' · prémio '+cr_e(o.p)+' · conduzes tu. Carrega em Começar. Recomeçar a meio conta como desistência.</span>'}
+if(c&&o){e.className='cr-pb on';e.innerHTML='<b>'+(c.k==='boss'?'Boss '+cr_h(o.nm)+' · ':'Drag · ')+dr_mdName(c.md)+' contra o '+cr_h(dr_name(o.id,1))+(o.st?' Stage '+o.st:'')+'</b><span>Inscrição '+cr_e(o.i)+' · prémio '+cr_e(o.p)+' · conduzes tu. '+(window.FACIL?'Carrega em Começar.':'Primeiro faz o burnout (segura ACELERAR); depois o drag começa sozinho.')+' Recomeçar a meio conta como desistência.</span>'}
 else{e.className='cr-pb';e.innerHTML=''}}
 /* listas da pista: adversários e os carros do jogador */
 function cr_opSel(){var e=$('#dr-op');if(!e)return;var v=e.value,ix=OPP.map(function(o,i){return i}).sort(function(a,b){return cr_pk(100+a).p-cr_pk(100+b).p});
@@ -2814,6 +2814,55 @@ var x13_op=gm_opWin;gm_opWin=function(){x13_op.apply(this,arguments);try{var b=d
 function x13_init(){var st=document.createElement('style');st.textContent='#sn,#dr-sn,#px-som{display:none!important}';document.head.appendChild(st);
  document.addEventListener('pointerdown',x13_on,true);window.addEventListener('hashchange',function(){setTimeout(x13_on,0)})}
 
+/* ---------- passo 24: burnout com aviso, arranque automático no fim, visual novo e menos sensível ---------- */
+X10.HW=.09;/* zona verde mais larga (antes ±0,05) */
+X10.auto=0;
+/* física do ponteiro mais calma: sobe e desce mais devagar e com menos tremor */
+x10_tick=function(dt){var G=dr_G,B=X10.b,c=G.cars&&G.cars[0],gas=!!G.keys.gas;
+ if(!B){if(gas&&x10_ok()){X10.hg=(X10.hg||0)+dt;if(X10.hg>.2){X10.b=B={t:0,n:0,H:0,Q:0,rel:0,ph:Math.random()*6};x10_ui()}}else X10.hg=0;return}
+ if(!x10_ok()){x10_end(true);return}
+ B.t+=dt;B.ph+=dt;var up=gas?.42+.08*Math.sin(B.ph*1.7):-.36;B.n+=(up+.08*Math.sin(B.ph*2.9)+(Math.random()-.5)*.14)*dt;B.n=Math.max(0,Math.min(1,B.n));
+ var d=Math.abs(B.n-X10.C);if(d<X10.HW)B.H+=.3*dt;else if(d<.18)B.H+=.12*dt;else if(B.n<X10.C)B.H+=.03*dt;else{B.H+=.05*dt;B.Q+=(.22+(B.n-X10.C-.18)*1.6)*dt}
+ if(gas)B.rel=0;else B.rel+=dt;
+ if(c&&B.n>.2&&G.pt.length<200&&Math.random()<B.n*.9)G.pt.push({x:c.x-.8+Math.random()*.3,y:.1,vx:-.6-Math.random()*1.4,vy:.35+Math.random()*.6,r:.35+.3*B.n,life:1,k:.7,l:c.lane,c:'rgba(235,238,242,',a:.55+.3*B.n});
+ if(B.H>=1||B.rel>1.2||B.t>10)x10_end(false);else x10_draw()};
+/* temperatura dos pneus (°C): ambiente → ~90 °C no ponto; a mais sobe e estraga */
+function x14_T(B){var a=12;try{a=pn_wx(x3_P()).T}catch(e){}return Math.round(a+Math.min(1,B.H)*(90-a)+B.Q*45)}
+x10_draw=function(){var B=X10.b,e=document.getElementById('x10-b');if(!B||!e)return;var d=Math.abs(B.n-X10.C),ok=d<X10.HW,hot=B.n>X10.C+X10.HW,
+ n=e.querySelector('.x14-n'),h=e.querySelector('.x14-h i'),t=e.querySelector('.x14-s'),tc=e.querySelector('.x14-tc'),T=x14_T(B);
+ n.style.left=(B.n*100).toFixed(1)+'%';h.style.width=Math.min(100,B.H*100).toFixed(0)+'%';tc.textContent=T+' °C';
+ var s=ok?'Perfeito, mantém!':B.n<X10.C?'Mais gás':B.Q>.5?'A queimar os pneus!':'Menos gás';if(t.__s!==s){t.__s=s;t.textContent=s}
+ e.classList.toggle('ok',ok);e.classList.toggle('hot',hot);e.classList.toggle('burn',B.Q>.5)};
+/* no fim do burnout arranca sozinho para o drag */
+var x14_end=x10_end;x10_end=function(cancel){var B=X10.b,ran=!!(B&&!cancel&&B.t>=1);x14_end(cancel);if(!ran)return;X10.auto=Date.now();var p=document.getElementById('x14-p');if(p)p.hidden=true;
+ setTimeout(function(){var G=dr_G;X10.auto=0;if(G.st==='idle'&&location.hash==='#pista'&&!G.ae&&!G.vs&&!X10.b){var g=document.getElementById('dr-go');if(g)g.click()}},1400)};
+/* aviso: faz o burnout */
+function x14_show(){try{var G=dr_G;return !X10.b&&!X10.auto&&G.st==='idle'&&location.hash==='#pista'&&x10_ok()}catch(e){return false}}
+function x14_msg(){return x14_show()||X10.b||X10.auto?'':null}
+function x14_gas(){return [].slice.call(document.querySelectorAll('#v-pista button')).filter(function(b){return /ACELERAR/i.test(b.textContent)})}
+function x14_loop(){var on=x14_show(),p=document.getElementById('x14-p'),g=document.getElementById('dr-go');if(!p)return;if(p.hidden===on)p.hidden=!on;
+ x14_gas().forEach(function(b){b.classList.toggle('x14-hl',on)});
+ if(g){if(on&&g.textContent==='Começar'){g.textContent='Saltar burnout';g.dataset.x14=1}else if(!on&&g.dataset.x14){delete g.dataset.x14;if(g.textContent==='Saltar burnout')g.textContent='Começar'}}}
+function x14_init(){var st=document.createElement('style');
+ st.textContent='#x10-b.x14{left:50%;right:auto;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 58px);width:min(54vw,350px);padding:7px 11px 6px;border:3px solid #17181c;border-radius:12px;background:linear-gradient(#262a33,#15171c);box-shadow:0 4px 0 #0b0c0f,0 0 0 2px #3b404b inset,0 10px 24px rgba(0,0,0,.45);text-align:left}'
+ +'#x10-b.x14 .x14-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;font:700 11px "Silkscreen",ui-monospace,monospace;letter-spacing:.5px;color:#ffcf6a}#x10-b.x14 .x14-tc{font:400 17px "VT323",ui-monospace,monospace;color:#eef1f5;background:#0d0e12;border:2px solid #3b404b;border-radius:6px;padding:0 6px;min-width:62px;text-align:right}'
+ +'#x10-b.x14 .x14-r{position:relative;height:17px;border:2px solid #0b0c0f;border-radius:6px;background:linear-gradient(90deg,#2a5bd6 0%,#3a8be0 30%,#5a6170 48%,#e0902a 76%,#e0402a 88%,#a3161a 100%);box-shadow:0 2px 0 rgba(255,255,255,.08) inset;overflow:visible}'
+ +'#x10-b.x14 .x14-r::after{content:"";position:absolute;inset:0;border-radius:4px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(0,0,0,.35) calc(10% - 2px) 10%)}'
+ +'#x10-b.x14 .x14-g{position:absolute;top:-3px;bottom:-3px;left:'+((X10.C-X10.HW)*100)+'%;width:'+(X10.HW*200)+'%;background:linear-gradient(#5ff29a,#22b35c);border:2px solid #0b0c0f;border-radius:4px;z-index:1;box-shadow:0 0 10px rgba(80,240,140,.55)}#x10-b.x14.ok .x14-g{animation:x14G .5s ease-in-out infinite alternate}'
+ +'#x10-b.x14 .x14-n{position:absolute;top:-9px;width:0;height:0;margin-left:-8px;border:8px solid transparent;border-top:11px solid #fff;z-index:2;filter:drop-shadow(0 0 4px #fff);transition:left .06s linear}#x10-b.x14 .x14-n::after{content:"";position:absolute;left:-2px;top:-1px;width:4px;height:25px;background:#fff;border-radius:2px;box-shadow:0 0 6px #fff}'
+ +'#x10-b.x14 .x14-hr{display:flex;align-items:center;gap:8px;margin-top:7px;font:700 10px "Silkscreen",ui-monospace,monospace;color:#a9b2c1}#x10-b.x14 .x14-h{flex:1;height:10px;border:2px solid #0b0c0f;border-radius:5px;background:#0d0e12;overflow:hidden}#x10-b.x14 .x14-h i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb020,#ff6a1a);box-shadow:0 0 8px #ff8a20}#x10-b.x14.burn .x14-h i{background:linear-gradient(90deg,#ff5b52,#c2121a)}'
+ +'#x10-b.x14 .x14-s{display:block;margin-top:5px;text-align:center;font:700 13px "Silkscreen",ui-monospace,monospace;color:#eef1f5;text-shadow:0 2px 0 #000}#x10-b.x14.ok .x14-s{color:#5ff29a}#x10-b.x14.hot .x14-s{color:#ff8a3a}#x10-b.x14.burn .x14-s{color:#ff5b52;animation:x14S .25s steps(2) infinite}'
+ +'@keyframes x14G{to{box-shadow:0 0 18px rgba(80,240,140,.95)}}@keyframes x14S{50%{opacity:.55}}'
+ +'#x14-p{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);z-index:43;pointer-events:none;text-align:center;padding:12px 20px 11px;border:3px solid #17181c;border-radius:12px;background:linear-gradient(#ffb020,#ff7a1a);box-shadow:0 5px 0 #8a3a08,0 12px 26px rgba(0,0,0,.45);color:#17181c;animation:x14P 1s ease-in-out infinite}#x14-p[hidden]{display:none}'
+ +'#x14-p b{display:block;font:700 18px "Silkscreen",ui-monospace,monospace;letter-spacing:1px}#x14-p span{display:block;margin-top:3px;font:400 19px "VT323",ui-monospace,monospace}#x14-p small{display:block;margin-top:2px;font:400 15px "VT323",ui-monospace,monospace;opacity:.8}'
+ +'@keyframes x14P{50%{transform:translate(-50%,-50%) scale(1.04)}}'
+ +'#v-pista button.x14-hl{animation:x14H .8s ease-in-out infinite;position:relative;z-index:2}@keyframes x14H{0%,100%{box-shadow:0 0 0 0 rgba(255,176,32,.9)}50%{box-shadow:0 0 0 7px rgba(255,176,32,.25),0 0 18px 4px rgba(255,140,30,.7)}}'
+ +'@media (prefers-reduced-motion:reduce){#x14-p,#v-pista button.x14-hl,#x10-b.x14 .x14-g,#x10-b.x14 .x14-s{animation:none!important}}';
+ document.head.appendChild(st);
+ var e=document.getElementById('x10-b');if(e){e.classList.add('x14');e.innerHTML='<div class="x14-hd"><span>🔥 Burnout</span><span class="x14-tc">-- °C</span></div><div class="x14-r"><div class="x14-g"></div><div class="x14-n"></div></div><div class="x14-hr"><span>Pneus</span><div class="x14-h"><i></i></div></div><span class="x14-s"></span>'}
+ document.body.insertAdjacentHTML('beforeend','<div id="x14-p" hidden><b>Faz o burnout!</b><span>Segura ACELERAR e mantém o ponteiro no verde</span><small>No fim o drag começa sozinho</small></div>');
+ setInterval(x14_loop,120)}
+
 try{cr_init()}catch(e){var crE=document.getElementById('cr');if(crE)crE.textContent='A carreira não arrancou ('+String(e&&e.message).slice(0,90)+').'}
 try{gm_init()}catch(e){console.error(e)}
 try{px_init()}catch(e){console.error(e)}
@@ -2835,6 +2884,7 @@ try{x10_init()}catch(e){console.error(e)}
 try{x11_init()}catch(e){console.error(e)}
 try{x12_init()}catch(e){console.error(e)}
 try{x13_init()}catch(e){console.error(e)}
+try{x14_init()}catch(e){console.error(e)}
 try{(function(){var pk=document.getElementById('gx-park');[document.querySelector('.ga-chc'),document.getElementById('ga-warn'),document.getElementById('ga-hl')].forEach(function(n){if(n)pk.appendChild(n)})})();gx_init()}catch(e){console.error(e)}
 try{ae_init()}catch(e){var aeE=document.getElementById('dr-sub');if(aeE)aeE.textContent='A autoestrada não arrancou ('+String(e&&e.message).slice(0,90)+').'}
 
@@ -3012,7 +3062,7 @@ var FAQ=[
  [['embraiag','arranque','arranc','largar','queim','luz vermelha','reac','segurar'],'Tu escolhes como arrancas. Segurar: põe o dedo na embraiagem antes do verde, acelera com o outro (o motor sobe de rotação) e larga no verde: sais forte. Toque: se não segurares a embraiagem, o carro está engrenado e o motor fica ao ralenti; tocas na embraiagem no verde e sais com poucas rotações (mais lento). Largar antes do verde é queimar a partida.'],
  [['combust','gasole','gasolin','deposit','abastec','bomba','atest','litro'],'Cada carro tem o seu depósito. Gasta mais a fundo (o consumo segue a potência) e cada prova gasta ~0,8 L para ir à pista e aquecer. Abastece na Carreira → Oficina → Bomba. Sem combustível não podes correr e na Autoestrada o motor deixa de puxar.'],
  [['automatic','caixa','manual','trocar mudanc','mudancas sozinh'],'Em Opções → Caixa escolhes Manual ou Automática. A automática muda no sítio certo mas cada troca demora mais (0,4 s): perde cerca de 0,15 s nos 400 m face a trocas perfeitas.'],
- [['burnout','aquecer pneu','pneus quentes','queimar borracha'],'Antes de carregar em Começar, segura ACELERAR: aparece uma barra. Doseia o acelerador (carrega e larga) para manter o ponteiro na zona verde até a barra de baixo encher. No verde os pneus aquecem bem (+2 % originais, +4 % desportivos, +8 % semi-slicks, metade à chuva); com pouco gás aquecem mal; sempre a fundo sobreaquecem e perdes aderência. Gasta borracha. Dura ~90 s.'],
+ [['burnout','aquecer pneu','pneus quentes','queimar borracha'],'Antes de cada drag aparece o aviso "Faz o burnout!": segura ACELERAR e aparece uma barra. Doseia o acelerador (carrega e larga) para manter o ponteiro na zona verde até a barra dos pneus encher (cerca de 90 °C). Quando o burnout acaba (barra cheia, ou largas o acelerador mais de 1 s), o drag começa sozinho. Se não quiseres, toca em "Saltar burnout". No verde os pneus aquecem bem (+2 % originais, +4 % desportivos, +8 % semi-slicks, metade à chuva); com pouco gás aquecem mal; sempre a fundo sobreaquecem e perdes aderência. Gasta borracha. Dura ~90 s.'],
  [['avari','injetor','maf','medidor de ar','egr entup','perde potencia','fumo preto'],'As avarias vêm do uso: motor, turbo e embraiagem gastam-se a andar (mais a fundo e quente). Vê o estado e repara em Garagem → Diagnóstico.'],
  [['inspec','ipo','chumb','suborn','inspetor','gnr','multa','stop'],'A IPO do Fiesta faz-se na Oficina (35 €) e vale 30 dias. Sem catalisador, com a EGR desligada, com a repro agressiva ou com a linha de escape sem silenciosos chumba. Podes "ajudar" o inspetor com 100 €: passa na maioria das vezes, mas se te apanham levas 600 € de multa. Com a IPO em atraso ou peças ilegais, a GNR pode multar-te depois de um drag.'],
  [['encontro','fim de semana','sexta','sabado','premio a dobrar'],'Sexta e sábado aparece um encontro noturno nos Drags: adversário mais forte, inscrição maior e prémio a dobrar.'],
