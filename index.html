@@ -1162,8 +1162,8 @@ var msg='';if(G.st==='idle')msg=G.pl===0?'Carrega em Começar':'Carrega em Come�
 if(G.st==='end'){var r=cs[0];msg=cs.length>1&&cs.some(function(c){return c.dnf})?(G.fin?'Ganhou: '+dr_name(G.fin.w.id,1):'Avariou'):cs.length>1&&G.fin?(cs[0].res&&cs[1].res&&Math.abs(cs[0].res-cs[1].res)<.005?'Empate':'Ganhou: '+dr_name(G.fin.w.id,1)):(r.dnf?'Avariou':G.md==='vmax'?fm(r.res,1)+' km/h':fm(r.res,2)+' s')}
 if(msg){x.font=F(600,Math.max(15,Math.min(W*.05,28)));var mw=x.measureText(msg).width+28,my=H*.47;x.fillStyle=pan;dr_rr(x,W/2-mw/2,my-22,mw,44,12);x.fill();x.fillStyle=ink;x.textAlign='center';x.textBaseline='middle';x.fillText(msg,W/2,my)}}
 function dr_parts(dt){var G=dr_G;G.pt.forEach(function(p){p.life-=dt*p.k;p.x+=p.vx*dt;p.y+=p.vy*dt});G.pt=G.pt.filter(function(p){return p.life>0});
-G.cars.forEach(function(c){c.hcOn=ga_hc(c.tn)&&ga_hy(c.hcOn,c.rpm,c.thr);if(c.hcOn&&G.pt.length<160&&Math.random()<.55)G.pt.push({x:c.x-dr_K.len+.05,y:.22,vx:-1.6-Math.random()*1.4,vy:.3+Math.random()*.5,r:.3+Math.random()*.25,life:1,k:.7,l:c.lane,c:'rgba(28,28,30,',a:.75});if(c.id===4&&c.smk>0)c.smk-=dt;if(c.id===4&&G.pt.length<140){var tz=GA.W.tu<=0&&c.v>1,pz=GA.pf>0,dz=c.smk>0;if((tz&&Math.random()<.7)||(pz&&Math.random()<.9)||(dz&&Math.random()<.5))G.pt.push({x:c.x-dr_K.len+.1,y:.25,vx:-1-Math.random()*1.5,vy:.25+Math.random()*.4,r:pz?.5:.42,life:1,k:pz?.45:.4,l:c.lane,c:pz?'rgba(238,240,243,':tz?'rgba(130,148,180,':'rgba(70,72,78,',a:pz?.7:.6})}if(G.pt.length>70)return;if(c.slip>.2&&c.v<25&&Math.random()<.6)G.pt.push({x:c.x-.8,y:.1,vx:-1-Math.random()*2,vy:.3+Math.random()*.5,r:.35,life:1,k:.9,l:c.lane,c:'rgba(235,238,242,',a:.75});
- var sm=c.id===4?ga_sm():0;if(c.go&&!c.done&&c.thr>.6&&c.rpm>1400&&Math.random()<.35+.5*sm)G.pt.push({x:c.x-dr_K.len+.1,y:.25,vx:-1.5-Math.random(),vy:.2+Math.random()*.3,r:.18+.2*sm,life:1,k:1.6-.7*sm,l:c.lane,c:sm>.3?'rgba('+Math.round(70-42*sm)+','+Math.round(72-42*sm)+','+Math.round(78-46*sm)+',':'rgba(70,72,78,',a:.35+.35*sm})})}
+G.cars.forEach(function(c){c.hcOn=ga_hc(c.tn)&&ga_hy(c.hcOn,c.rpm,c.thr);if(c.hcOn&&G.pt.length<160&&Math.random()<.55)G.pt.push({x:c.x-dr_K.len+.05,y:.22,vx:-1.6-Math.random()*1.4,vy:.3+Math.random()*.5,r:.3+Math.random()*.25,life:1,k:.7,l:c.lane,c:'rgba(28,28,30,',a:.75});if(c.id===4&&c.smk>0)c.smk-=dt;if(c.id===4&&G.pt.length<140){var tz=GA.W.tu<=0&&c.v>1,pz=GA.pf>0,dz=c.smk>0;if((tz&&Math.random()<.7)||(pz&&Math.random()<.9)||(dz&&Math.random()<.5))G.pt.push({x:c.x-dr_K.len+.1,y:.25,vx:-1-Math.random()*1.5,vy:.25+Math.random()*.4,r:pz?.5:.42,life:1,k:pz?.45:.4,l:c.lane,c:pz?'rgba(238,240,243,':tz?'rgba(130,148,180,':'rgba(70,72,78,',a:pz?.7:.6})}if(G.pt.length>(typeof x7_cap==='function'?x7_cap():70))return;if(c.slip>.2&&c.v<25&&Math.random()<.6)G.pt.push({x:c.x-.8,y:.1,vx:-1-Math.random()*2,vy:.3+Math.random()*.5,r:.35,life:1,k:.9,l:c.lane,c:'rgba(235,238,242,',a:.75});
+ x7_more(G,c);var sm=c.id===4?ga_sm():0;if(c.go&&!c.done&&c.thr>.6&&c.rpm>1400&&Math.random()<.35+.5*sm)G.pt.push({x:c.x-dr_K.len+.1,y:.25,vx:-1.5-Math.random(),vy:.2+Math.random()*.3,r:.18+.2*sm,life:1,k:1.6-.7*sm,l:c.lane,c:sm>.3?'rgba('+Math.round(70-42*sm)+','+Math.round(72-42*sm)+','+Math.round(78-46*sm)+',':'rgba(70,72,78,',a:.35+.35*sm})})}
 /* ---------- câmaras: zoom e vistas em perspetiva ---------- */
 function dr_zoomCam(){var G=dr_G,cs=G.cars,b=G.ppm0||G.ppm,L=dr_K.len;if(G.vw!=='zoom'||!G.W){if(G.ppm0&&G.ppm!==G.ppm0){G.ppm=G.ppm0;G.spr={}}return}
 var hi=-1e9,lo=1e9;cs.concat(G.gc?[G.gc]:[]).forEach(function(c){hi=Math.max(hi,c.x);lo=Math.min(lo,c.x-L)});var span=hi-lo+7,tg=Math.max(.8,Math.min(b,G.W*.86/span));
@@ -1230,7 +1230,7 @@ var fl=[];it.forEach(function(o){if(o.k==='c'&&o.z<zn){fl.push(o);return}if(o.z<
  else if(o.k==='p'){x.strokeStyle=dk?'#4a5568':'#8a94a3';x.lineWidth=Math.max(1,s*.12);x.beginPath();x.moveTo(X0,Y0);x.lineTo(X0,SY(6,o.z));x.lineTo(X0-sg*s*1.2,SY(6,o.z));x.stroke()}
  else if(o.k==='b'){x.fillStyle=dk?'#9ba6b6':'#5d6470';x.fillRect(X0-Math.max(.5,s*.04),SY(1.6,o.z),Math.max(1,s*.08),s*1.6);x.fillStyle='#fff';x.fillRect(X0-s*.55,SY(2.3,o.z),s*1.1,s*.7);if(s*1.1>26){x.fillStyle='#14171c';x.font='600 '+Math.round(s*.34)+'px Inter,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(o.n+(st>=500?'':' m'),X0,SY(1.95,o.z))}}
  else{var c=o.c,w=1.72*s,sq=c.go&&!c.done?Math.max(-1,Math.min(1,c.a*.25)):0,by=Y0+(back?-sq:sq)*w*.012;
-  if(!back&&c.go&&!c.done&&c.thr>.5){for(var k=0;k<3;k++){var ph=(G.fr*.06+k/3)%1;var sm3=c.id===4?ga_sm():0,cv3=Math.round(90-60*sm3);x.fillStyle='rgba('+cv3+','+cv3+','+(cv3+6)+','+((.28+.4*sm3)*(1-ph)*c.thr).toFixed(3)+')';x.beginPath();x.arc(X0-w*.3-sg*w*.02*ph,by-w*.08-ph*w*.18,w*(.04+.13*ph),0,6.2832);x.fill()}}
+  if(!back&&c.go&&!c.done&&c.thr>.5){for(var k=0,K3=3+(c.id===4?x7_n():0);k<K3;k++){var ph=(G.fr*.06+k/K3)%1;var sm3=c.id===4?ga_sm():0,cv3=Math.round(90-60*sm3);x.fillStyle='rgba('+cv3+','+cv3+','+(cv3+6)+','+((.28+.4*sm3)*(1-ph)*c.thr).toFixed(3)+')';x.beginPath();x.arc(X0-w*.3-sg*w*.02*ph*(c.id===4?x7_sz():1),by-w*.08-ph*w*.18*(c.id===4?x7_sz():1),w*(.04+.13*ph)*(c.id===4?x7_sz():1),0,6.2832);x.fill()}}
   if(c.gh)x.save(),x.globalAlpha=.4;
   if(back)dr_frontCar(x,X0,by,w,c,dk);else dr_rearCar(x,X0,by,w,c,dk);
   var hcS=!c.gh&&!!c.hcOn;if(c.id===4&&!c.gh&&(GA.W.tu<=0&&c.v>1||GA.pf>0||c.smk>0||hcS)){var sc=hcS?'28,28,30':GA.pf>0?'238,240,243':GA.W.tu<=0?'130,148,180':'70,72,78';for(var k2=0;k2<7;k2++){var ph2=(G.fr*.035+k2/7)%1,sx2=back?X0+w*.25*Math.sin(k2*2.1)*ph2:X0-w*.3-w*.15*ph2+w*.5*Math.sin(k2*1.7)*ph2;x.fillStyle='rgba('+sc+','+((back?.35:.5)*(1-ph2)).toFixed(3)+')';x.beginPath();x.arc(sx2,by-w*.08-ph2*w*(back?.75:.35),w*(.1+(back?.35:.5)*ph2),0,6.2832);x.fill()}}
@@ -1641,7 +1641,7 @@ it.forEach(function(o){if(o.z<zn||o.z>480)return;var s=f/o.z,X0=SX(o.l,o.z),Y0=S
  else if(o.k==='b'){x.fillStyle='#f2f4f6';x.fillRect(X0-Math.max(.5,s*.06),SY(1.1,o.z),Math.max(1,s*.12),s*1.1);x.fillStyle='#14171c';x.fillRect(X0-Math.max(.5,s*.06),SY(1.1,o.z),Math.max(1,s*.12),s*.12);if(s>40){x.fillStyle='#14171c';x.font='600 '+Math.round(s*.13)+'px Inter,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(fm(o.n/10,1),X0,SY(.8,o.z))}}
  else if(o.k==='s'){x.fillStyle=dk?'#8a94a3':'#6b7380';x.fillRect(X0-Math.max(.5,s*.04),SY(2.2,o.z),Math.max(1,s*.08),s*2.2);x.fillStyle='#fff';x.beginPath();x.arc(X0,SY(2.6,o.z),s*.42,0,6.2832);x.fill();x.strokeStyle='#d0202a';x.lineWidth=Math.max(1,s*.09);x.beginPath();x.arc(X0,SY(2.6,o.z),s*.36,0,6.2832);x.stroke();if(s>14){x.fillStyle='#111';x.font='700 '+Math.round(s*.3)+'px "Inter Tight",Inter,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('120',X0,SY(2.6,o.z))}}
  else{var c=o.c,w=1.72*s,by=Y0;
-  if(o.me&&!back&&c.thr>.5&&!A.cr){for(var k=0;k<3;k++){var ph=(G.fr*.06+k/3)%1,sm3=ga_sm(),cv3=Math.round(90-60*sm3);x.fillStyle='rgba('+cv3+','+cv3+','+(cv3+6)+','+((.28+.4*sm3)*(1-ph)*c.thr).toFixed(3)+')';x.beginPath();x.arc(X0-w*.3-w*.02*ph,by-w*.08-ph*w*.18,w*(.04+.13*ph),0,6.2832);x.fill()}}
+  if(o.me&&!back&&c.thr>.5&&!A.cr){for(var k=0,K3=3+(c.id===4?x7_n():0);k<K3;k++){var ph=(G.fr*.06+k/K3)%1,sm3=c.id===4?ga_sm():.05,cv3=Math.round(90-60*sm3);x.fillStyle='rgba('+cv3+','+cv3+','+(cv3+6)+','+((.28+.4*sm3)*(1-ph)*c.thr).toFixed(3)+')';x.beginPath();x.arc(X0-w*.3-w*.02*ph,by-w*.08-ph*w*.18*(c.id===4?x7_sz():1),w*(.04+.13*ph)*(c.id===4?x7_sz():1),0,6.2832);x.fill()}}
   if(back)dr_frontCar(x,X0,by,w,c,dk);else dr_rearCar(x,X0,by,w,c,dk);
   if(o.me&&(GA.W.tu<=0&&c.v>1||GA.pf>0||c.smk>0)){var sc=GA.pf>0?'238,240,243':GA.W.tu<=0?'130,148,180':'70,72,78';for(var k2=0;k2<7;k2++){var ph2=(G.fr*.035+k2/7)%1,sx2=back?X0+w*.25*Math.sin(k2*2.1)*ph2:X0-w*.3-w*.15*ph2+w*.5*Math.sin(k2*1.7)*ph2;x.fillStyle='rgba('+sc+','+((back?.35:.5)*(1-ph2)).toFixed(3)+')';x.beginPath();x.arc(sx2,by-w*.08-ph2*w*(back?.75:.35),w*(.1+(back?.35:.5)*ph2),0,6.2832);x.fill()}}}});
 ae_hud(x,W,H)}
@@ -2575,6 +2575,47 @@ function x6_init(){var st=document.createElement('style');st.textContent='#x6-af
  window.addEventListener('hashchange',function(){if(location.hash==='#banco')x6_ui()});document.addEventListener('click',function(ev){if(ev.target.closest('#tn-ga,[data-tune],#v-banco .chips button'))setTimeout(x6_ui,50)});
  try{ga_calc();GA.S=null}catch(x){}x6_ui()}
 
+/* ---------- passo 17: fumo por peça (0 a 3). 1 = fumo preto forte; acima disso, mais nuvens e maiores ---------- */
+function x7_list(){var g=GA.c||{},W=GA.W||{},L=[],a=function(n,v){if(Math.abs(v)>=.005)L.push([n,v])},rp=g.rp||0;
+ a('Motor diesel de origem',.04);
+ if(rp)a(['','Repro conservadora','Repro agressiva','Repro à medida'][rp]||'Repro',[0,.2,.65,.2][rp]||.2);
+ if(g.inj)a(g.inj===2?'Injetores grandes':'Injetores maiores',rp?[0,.15,.3][g.inj]:[0,.3,.55][g.inj]);
+ if(rp&&!g.ic)a('Repro sem intercooler (ar quente)',.1);else if(g.ic)a('Intercooler (ar mais denso)',-.06);
+ if(g.tb)a(rp?'Turbo maior (mais ar)':'Turbo maior sem repro (atraso em baixo)',rp?-.12:.05);
+ if(g.fa)a('Filtro de ar desportivo',-.02);
+ if(g.cat)a('Sem catalisador',.15);
+ if(g.egr)a('EGR desligada (menos fuligem)',-.08);
+ if(rp===3){var af=x6_af();X6.xs!=null||ga_calc();var xs=X6.xs||0;if(xs>0)a('Injeção sem ar a acompanhar',3.5*xs);if(af.f>0)a('Injeção afinada +'+Math.round(af.f*100)+' %',1.2*af.f);if(af.b>0)a('Pressão afinada (mais ar)',-.4*af.b)}
+ if(W.tu<=0)a('Turbo avariado (óleo a queimar)',.95);else if(W.tu<40)a('Turbo gasto',.35*(1-W.tu/40));
+ if(W.pi<40)a('Pistões gastos (óleo a queimar)',.3*(1-Math.max(0,W.pi)/40));
+ try{var P=x3_P(),av=P?x3_av(P):{};if(av.inj)a('Avaria: injetores entupidos',.4);if(av.maf)a('Avaria: medidor de ar',.2);if(av.egr)a('Avaria: EGR com carvão',.15)}catch(e){}
+ if(rp&&GA.H>.05)a('Motor quente',.15*GA.H);
+ return L}
+function x7_smk(){var s=0;x7_list().forEach(function(q){s+=q[1]});return Math.max(0,Math.min(3,s))}
+function x7_big(){return Math.max(0,Math.min(1,(x7_smk()-1)/2))}
+function x7_n(){return Math.round(4*x7_big())}
+function x7_sz(){return 1+1.6*x7_big()}
+function x7_cap(){return 70+Math.round(260*x7_big())}
+function x7_lb(s){return s<.15?'Quase nenhum':s<.4?'Pouco':s<.6?'Visível':s<1?'Muito (chumba na inspeção)':s<2?'Nuvem preta':'Nuvem enorme'}
+ga_sm=function(){return Math.min(1,x7_smk())};
+/* partículas extra na vista de lado */
+function x7_more(G,c){if(c.id!==4||!c.go||c.done||c.thr<=.6||c.rpm<=1400)return;var b=x7_big();if(b<=0)return;var n=Math.random()<b*2.2%1?Math.ceil(b*2.2):Math.floor(b*2.2);
+ for(var i=0;i<n;i++){var d=Math.round(26-16*b);G.pt.push({x:c.x-dr_K.len+.1-Math.random()*.4,y:.25+Math.random()*.15,vx:-1.2-Math.random()*1.6,vy:.25+Math.random()*.55,r:.4+.45*b+Math.random()*.25,life:1,k:.55-.25*b,l:c.lane,c:'rgba('+d+','+d+','+(d+4)+',',a:.45+.3*b})}}
+/* inspeção: fumo a mais = opacidade */
+var x7_il=x3_ileg;x3_ileg=function(P){var m=x7_il(P).filter(function(t){return !/^fumo a mais/.test(t)});if(!window.FACIL&&x7_smk()>=.6)m.push('fumo a mais no teste de opacidade');return m};
+/* Diagnóstico: de onde vem o fumo */
+var x7_gh=ga_health;ga_health=function(){x7_gh();try{var e=$('#ga-hl');if(!e)return;var s=x7_smk(),L=x7_list().filter(function(q){return q[0]!=='Motor diesel de origem'});
+ e.insertAdjacentHTML('beforeend','<div class="ga-hr x7-fm"><div class="ga-hh"><b>Fumo a fundo</b><span class="'+(s>=1?'bad':s>=.6?'mid':'ok')+'">'+x7_lb(s)+'</span></div><div class="ga-hb"><i style="width:'+Math.round(s/3*100)+'%;background:'+(s>=1?'#ff5b52':s>=.6?'#ffb066':'#3ad07a')+'"></i></div>'
+  +(L.length?'<div class="x7-ls">'+L.map(function(q){return '<span class="'+(q[1]>0?'up':'dn')+'">'+(q[1]>0?'+':'−')+fm(Math.abs(q[1]),2)+' '+cr_h(q[0])+'</span>'}).join('')+'</div>':'<small>De origem quase não deita fumo.</small>')+'</div>')}catch(x){console.error(x)}};
+/* Banco: fumo no painel da afinação */
+var x7_xu=x6_upd;x6_upd=function(){x7_xu();x7_bank()};var x7_xi=x6_ui;x6_ui=function(){x7_xi();x7_bank()};
+function x7_bank(){var rd=document.querySelector('#x6-af .x6-rd');if(!rd)return;var s=x7_smk();rd.insertAdjacentHTML('beforeend','<span>Fumo: '+x7_lb(s).replace(' (chumba na inspeção)','')+' ('+fm(s,1)+')</span>')}
+/* vista de trás: o fumo vem na direção da câmara, por isso desenha-se à frente do carro */
+var x7_rc=dr_rearCar;dr_rearCar=function(x,X0,by,w,c,dk){x7_rc(x,X0,by,w,c,dk);try{if(!c||c.id!==4||c.gh||!c.go||c.done||!(c.thr>.5))return;var s=x7_smk();if(s<.15)return;
+ var G=dr_G,m=Math.min(1,s),B=x7_big(),K=4+Math.round(10*B)+Math.round(3*m),sz=x7_sz(),d=Math.round(95-68*m),al=(.14+.3*m+.15*B)*c.thr;
+ for(var k=0;k<K;k++){var ph=(G.fr*.04+k/K)%1,sd=Math.sin(k*2.39)*(.15+.5*B),dx=sd*w*ph;x.fillStyle='rgba('+d+','+d+','+(d+5)+','+(al*(1-ph*ph)).toFixed(3)+')';x.beginPath();x.arc(X0-w*.3+dx,by-w*.05+ph*w*(.1+.25*B),w*(.06+(.22+.35*B)*ph)*sz,0,6.2832);x.fill()}}catch(e){}};
+function x7_init(){var st=document.createElement('style');st.textContent='.x7-ls{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.x7-ls span{font-size:12px;padding:1px 6px;border-radius:4px;background:rgba(127,127,127,.15)}.x7-ls .up{color:#ff9a5c}.x7-ls .dn{color:#3ad07a}.x7-fm .mid{color:#ffb066}';document.head.appendChild(st)}
+
 try{cr_init()}catch(e){var crE=document.getElementById('cr');if(crE)crE.textContent='A carreira não arrancou ('+String(e&&e.message).slice(0,90)+').'}
 try{gm_init()}catch(e){console.error(e)}
 try{px_init()}catch(e){console.error(e)}
@@ -2589,6 +2630,7 @@ try{x3_init()}catch(e){console.error(e)}
 try{x4_init()}catch(e){console.error(e)}
 try{x5_init()}catch(e){console.error(e)}
 try{x6_init()}catch(e){console.error(e)}
+try{x7_init()}catch(e){console.error(e)}
 try{(function(){var pk=document.getElementById('gx-park');[document.querySelector('.ga-chc'),document.getElementById('ga-warn'),document.getElementById('ga-hl')].forEach(function(n){if(n)pk.appendChild(n)})})();gx_init()}catch(e){console.error(e)}
 try{ae_init()}catch(e){var aeE=document.getElementById('dr-sub');if(aeE)aeE.textContent='A autoestrada não arrancou ('+String(e&&e.message).slice(0,90)+').'}
 
@@ -2776,6 +2818,7 @@ var FAQ=[
  [['duelo','dois jogadores','2 jogadores','amigo no mesmo','multiplayer'],'No menu, "Duelo a dois": telemóvel deitado, Jogador 1 à esquerda e Jogador 2 à direita, cada um com GÁS e MUDAR. Carregar no GÁS antes do verde é queimar. Não conta para a carreira.'],
  [['escape','ponteira','silencios','linha','som do carro','barulh','ronco'],'O escape compra-se na Loja (Linha esc.) e monta-se na Garagem → Escape. A ponteira só muda o som; a linha inox dá ~1 a 2 % em cima; a linha completa dá até ~4 % com repro, mas ronca na autoestrada e chumba na inspeção por ruído.'],
  [['afin','afinar o turbo','afino','no dyno','no banco','pressao','pressão','injec','boost','mapa'],'A centralina tem 3 repros: conservadora e agressiva (mapas fixos) e a Repro à medida (550 €). Só com a à medida, no Banco com "Carro da garagem", tens a Afinação: pressão do turbo (−0,2 a +0,4 bar) e injeção (−10 a +20 %). Mais pressão gasta o turbo; mais injeção sem ar a acompanhar dá fumo preto e aquece os pistões. O aviso por baixo diz se é seguro.'],
+ [['fumo','fumar','fumaca','fumaça','nuvem','opacidade'],'Cada peça soma ou tira fumo: repro, injetores maiores, decat, falta de intercooler e injeção afinada a mais dão fumo; turbo maior com repro, intercooler e EGR desligada tiram. Turbo ou pistões gastos queimam óleo. Vê a lista em Garagem → Diagnóstico → Fumo a fundo. A partir de "Muito" chumba na inspeção.'],
  [['desafi','fantasma','codigo de desafio','partilh','amigo','contra o'],'Em Carreira → Drags há o Desafio: "Partilhar" gera um código com o teu melhor 400 m; quem o colar em "Correr contra um código" corre contra o teu fantasma, com o teu carro e tempo. Sem dinheiro em jogo; ganha o melhor tempo nos 400 m.'],
  [['luz','verde','vermelha','arvore','arranque','arrancar','partida','queimar'],'No drag, espera pela árvore de luzes: arranca quando acende o VERDE. Se arrancares antes, queimas a partida e perdes.'],
  [['drag','correr','corrida','adversario','inscricao'],'Em Correr escolhes um adversário e pagas a inscrição. É uma corrida em reta: quem chegar primeiro ganha o prémio. O cartão mostra a dificuldade: escolhe os "Fácil" (verde) — os Difícil quase sempre perdes.'],
