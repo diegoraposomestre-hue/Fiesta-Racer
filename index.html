@@ -2680,7 +2680,9 @@ function x9_init(){}
 
 /* ---------- passo 20: burnout interativo (barra com zona verde), embraiagem "toque" ou "segurar", luzes mais lentas ---------- */
 var X10={b:null,C:.62,HW:.05};
-function x10_clm(){try{return localStorage.getItem('jogo-clm')==='s'?'s':'t'}catch(e){return 't'}}
+function x10_clm(){return 's'}
+/* parado e engrenado: sem a embraiagem em baixo o motor não sobe de rotação */
+function x10_blk(){var G=dr_G,c=G.cars&&G.cars[0];return !!(c&&!G.ae&&!G.vs&&G.pl===0&&cl_pl(c)&&!c.go&&!c.clH&&!c.clOut&&(G.st==='count'||G.st==='run'))}
 /* ---- burnout: segura ACELERAR antes de começar; doseia para manter o ponteiro no verde ---- */
 function x10_ok(){var G=dr_G,c=G.cars&&G.cars[0];return !!(pn_on()&&c&&G.st==='idle'&&!G.ae&&!G.vs&&G.pl===0&&!c.auto&&dr_vis()&&!window.FACIL)}
 function x10_tick(dt){var G=dr_G,B=X10.b,c=G.cars&&G.cars[0],gas=!!G.keys.gas;
@@ -2700,28 +2702,30 @@ function x10_ui(){var e=document.getElementById('x10-b');if(e)e.hidden=false;x10
 function x10_draw(){var B=X10.b,e=document.getElementById('x10-b');if(!B||!e)return;var n=e.querySelector('.x10-n'),h=e.querySelector('.x10-h i'),t=e.querySelector('.x10-t'),d=Math.abs(B.n-X10.C);
  n.style.left=(B.n*100).toFixed(1)+'%';h.style.width=Math.min(100,B.H*100).toFixed(0)+'%';h.style.background=B.Q>.5?'#ff5b52':'#ffb020';
  var s=d<X10.HW?'No ponto!':B.n<X10.C?'Mais gás':B.Q>.5?'A queimar os pneus!':'Menos gás';if(t.__s!==s){t.__s=s;t.textContent=s}e.classList.toggle('ok',d<X10.HW);e.classList.toggle('hot',B.n>X10.C+.15)}
-var x10_up=dr_upd;dr_upd=function(rdt){x10_up(rdt);try{x10_tick(Math.min(.05,rdt||0))}catch(e){console.error(e)}};
+/* arranque com poucas rotações: o motor engasga-se nos primeiros instantes (menos força) */
+function x10_bog(c,dt){if(c._lt==null)return;c._lt+=dt*(dr_G.ts||1);var r0=c._l0,T=.9;if(c._lt>=T||r0>=1800){if(c._pm0!=null)c.pm=c._pm0;c._lt=null;return}
+ var f0=r0<1100?.45:.45+.55*(r0-1100)/700,f=f0+(1-f0)*(c._lt/T);if(c._pm0==null)c._pm0=c.pm||1;c.pm=c._pm0*f}
+var x10_up=dr_upd;dr_upd=function(rdt){var G=dr_G,b=false,g=G.keys.gas,c=G.cars&&G.cars[0];try{b=x10_blk()}catch(e){}if(b)G.keys.gas=0;
+ try{if(c&&c.go&&c._wg===false&&G.pl===0&&!G.ae&&!G.vs&&cl_pl(c)){c._l0=c._lr||c.rpm;c._lt=0;c._pm0=null}if(c){c._wg=!!c.go;if(!c.go)c._lr=c.rpm}if(c&&c._lt!=null)x10_bog(c,rdt||0)}catch(e){}
+ x10_up(rdt);if(b)G.keys.gas=g;try{x10_tick(Math.min(.05,rdt||0))}catch(e){console.error(e)}};
 /* ao começar a prova, o burnout acaba (conta o que fizeste) */
 var x10_st=dr_start;dr_start=function(){if(X10.b)x10_end(false);x10_st()};
 /* o botão antigo de burnout sai: agora é com o acelerador */
 x3_bou=function(){var b=document.getElementById('x3-bo');if(b)b.hidden=true};
 /* ---- embraiagem: modo "segurar" ---- */
 function x10_clb(){var b=document.getElementById('cl-b');if(!b)return;var s=x10_clm()==='s',G=dr_G,c=G.cars&&G.cars[0],hd=!!(c&&c.clH);
- var t=s?(hd?'A segurar…<small>Acelera e larga no verde</small>':'Embraiagem<small>Segura, acelera e larga no verde</small>'):'Largar embraiagem<small>Acelera e larga no verde</small>';if(b.__t!==t){b.__t=t;b.innerHTML=t}b.classList.toggle('hd',hd)}
+ var gr=G.st==='run'&&c&&!c.go,t=hd?(gr?'LARGA!<small>Está verde</small>':'A segurar…<small>Acelera e larga no verde</small>'):(gr?'Embraiagem<small>Toca para arrancar</small>':'Embraiagem<small>Segura para acelerar parado</small>');if(b.__t!==t){b.__t=t;b.innerHTML=t}b.classList.toggle('hd',hd)}
 var x10_cu=cl_ui;cl_ui=function(){x10_cu();try{x10_clb();var b=document.getElementById('cl-b'),c=dr_G.cars&&dr_G.cars[0];if(b&&b.hidden&&c&&c.clH)c.clH=0}catch(e){}};
 function x10_cdn(e){if(x10_clm()!=='s')return;var b=e.target.closest&&e.target.closest('#cl-b');if(!b)return;e.preventDefault();e.stopPropagation();var c=dr_G.cars&&dr_G.cars[0];if(!c||c.clOut)return;
  try{b.setPointerCapture(e.pointerId)}catch(x){}
  if(dr_G.st==='run'&&!c.go){cl_rel();return}c.clH=1;x10_clb()}
 function x10_cup(e){if(x10_clm()!=='s')return;var c=dr_G.cars&&dr_G.cars[0];if(!c||!c.clH)return;c.clH=0;if(!c.clOut&&(dr_G.st==='count'||dr_G.st==='run'))cl_rel();x10_clb()}
-var x10_ow=gm_opWin;gm_opWin=function(){x10_ow();try{var s=$('#gm-md .gm-sm');if(!s||$('#gm-md [data-x10]'))return;var m=x10_clm();
- s.insertAdjacentHTML('beforebegin','<div class="gm-op"><span>Embraiagem</span><span class="bk-2"><button type="button" class="gm-tg'+(m==='t'?' on':'')+'" data-x10="t">Toque</button><button type="button" class="gm-tg'+(m==='s'?' on':'')+'" data-x10="s">Segurar</button></span></div><p class="gm-sm">Toque: tocas no verde e o carro sai. Segurar: pões o dedo na embraiagem antes, aceleras e largas no verde (largar antes é queimar).</p>')}catch(e){}};
 function x10_init(){var st=document.createElement('style');st.textContent='#x10-b{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 58px);z-index:44;width:min(44vw,270px);background:rgba(16,18,24,.92);border:2px solid #3a3e46;border-radius:10px;padding:8px 10px;pointer-events:none;font:400 12px "Silkscreen",ui-monospace,monospace;color:#eef1f5;text-align:center}#x10-b[hidden]{display:none}#x10-b b{display:block;font-size:11px;color:#a9b2c1;margin-bottom:4px}'
  +'.x10-r{position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,#2b4f86 0%,#3b3f48 45%,#3b3f48 80%,#7a2a2a 100%)}.x10-g{position:absolute;top:0;bottom:0;left:'+((X10.C-X10.HW)*100)+'%;width:'+(X10.HW*200)+'%;background:#3ad07a;border-radius:3px}.x10-n{position:absolute;top:-4px;width:4px;height:24px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 6px #fff}'
  +'.x10-h{height:6px;margin-top:6px;border-radius:3px;background:#24262c;overflow:hidden}.x10-h i{display:block;height:100%;width:0;background:#ffb020}.x10-t{display:block;margin-top:4px;font-size:13px}#x10-b.ok .x10-t{color:#3ad07a}#x10-b.hot .x10-t{color:#ff5b52}'
  +'#dr-pad #cl-b.hd{border-color:#ffb020;background:#5a4512;transform:translateY(2px)}';document.head.appendChild(st);
  document.body.insertAdjacentHTML('beforeend','<div id="x10-b" hidden><b>Burnout: ponteiro no verde</b><div class="x10-r"><div class="x10-g"></div><div class="x10-n"></div></div><div class="x10-h"><i></i></div><span class="x10-t"></span></div>');
  document.addEventListener('pointerdown',x10_cdn,true);document.addEventListener('pointerup',x10_cup,true);document.addEventListener('pointercancel',x10_cup,true);
- document.addEventListener('click',function(e){var b=e.target.closest('[data-x10]');if(!b)return;try{localStorage.setItem('jogo-clm',b.dataset.x10)}catch(x){}gm_opWin()});
  window.addEventListener('hashchange',function(){if(X10.b)x10_end(true)})}
 
 try{cr_init()}catch(e){var crE=document.getElementById('cr');if(crE)crE.textContent='A carreira não arrancou ('+String(e&&e.message).slice(0,90)+').'}
@@ -2916,7 +2920,7 @@ var FAQ=[
  [['folha','tempos','60 pes','reacao','201'],'Depois de cada drag aparece a Folha de tempos: reação ao verde, 18 m (60 pés), 0-100, 201 m e 400 m com as velocidades, e quanto tempo patinaste.'],
  [['copia','backup','seguranca','recuperar','perder','perdi','apagar','outro telemovel','mudar de telemovel','codigo'],'Em Opções → Progresso → Copiar código tens um código com todo o teu progresso. Guarda-o (por exemplo numa mensagem para ti). Para recuperar, noutro telemóvel ou depois de limpar o browser: Opções → Progresso → Recuperar, cola o código e toca duas vezes.'],
  [['pausa','pausar','chamada','sair do jogo'],'Se saíres do jogo a meio de uma corrida (uma chamada, outra app), o jogo pausa sozinho. Quando voltares, toca em "Pausa · Toca para continuar" e carrega outra vez no acelerador.'],
- [['embraiag','arranque','arranc','largar','queim','luz vermelha','reac','segurar'],'Há dois modos (Opções → Embraiagem). Toque: segura o Acelerar durante a contagem e toca no botão da embraiagem quando acender o verde. Segurar: põe o dedo no botão da embraiagem antes do verde, acelera com o outro e larga a embraiagem no verde. Largar ou tocar antes do verde é queimar a partida (luz vermelha) e perdes.'],
+ [['embraiag','arranque','arranc','largar','queim','luz vermelha','reac','segurar'],'Tu escolhes como arrancas. Segurar: põe o dedo na embraiagem antes do verde, acelera com o outro (o motor sobe de rotação) e larga no verde: sais forte. Toque: se não segurares a embraiagem, o carro está engrenado e o motor fica ao ralenti; tocas na embraiagem no verde e sais com poucas rotações (mais lento). Largar antes do verde é queimar a partida.'],
  [['combust','gasole','gasolin','deposit','abastec','bomba','atest','litro'],'Cada carro tem o seu depósito. Gasta mais a fundo (o consumo segue a potência) e cada prova gasta ~0,8 L para ir à pista e aquecer. Abastece na Carreira → Oficina → Bomba. Sem combustível não podes correr e na Autoestrada o motor deixa de puxar.'],
  [['automatic','caixa','manual','trocar mudanc','mudancas sozinh'],'Em Opções → Caixa escolhes Manual ou Automática. A automática muda no sítio certo mas cada troca demora mais (0,4 s): perde cerca de 0,15 s nos 400 m face a trocas perfeitas.'],
  [['burnout','aquecer pneu','pneus quentes','queimar borracha'],'Antes de carregar em Começar, segura ACELERAR: aparece uma barra. Doseia o acelerador (carrega e larga) para manter o ponteiro na zona verde até a barra de baixo encher. No verde os pneus aquecem bem (+2 % originais, +4 % desportivos, +8 % semi-slicks, metade à chuva); com pouco gás aquecem mal; sempre a fundo sobreaquecem e perdes aderência. Gasta borracha. Dura ~90 s.'],
