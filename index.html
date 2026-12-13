@@ -817,10 +817,10 @@ $('#d3w').hidden=false;$('#d2w').hidden=true;
 /* ---------- Pista: jogo de drag (tudo com prefixo dr_) ---------- */
 var dr_K={r:(16*25.4/2+195*.45)/1000,eta:.92,cd:.33,A:2.0,rho:1.2,crr:.012,wf:.62,h:.52,L:2.49,mu:1,Ie:.16,Iw:4,lim:4900,idle:850,drv:50,len:3.95,k5:.93};
 /* ---------- garagem ---------- */
-var GA_TC=[[.10,.18,.28,.35,.38,.38,.36,.33,.30,.24,.18],[.02,.08,.20,.36,.52,.60,.60,.58,.56,.50,.42]],GA_FC=[.40,.52,.64],GA_RK=[0,.55,.85],GA_CL=[230,320],
+var GA_TC=[[.10,.18,.28,.35,.38,.38,.36,.33,.30,.24,.18],[.02,.08,.20,.36,.52,.60,.60,.58,.56,.50,.42]],GA_FC=[.40,.52,.64],GA_RK=[0,.55,.85,.55],GA_CL=[230,320],
 GA_SU=[{a:1,d:0},{a:.985,d:.03},{a:.975,d:.05}],
 GA_P=[
-{k:'rp',n:'Centralina',p:[.62,.93],o:[['Original','Mapa de fábrica.'],['Repro conservadora','Mais binário a meio, quase sem fumo. Usa cerca de 55 % do que as peças permitem.'],['Repro agressiva','Usa cerca de 85 % do que as peças permitem. Mais fumo e mais temperatura no escape. Limitador de corte seco (hardcut) às 4900 rpm.']]},
+{k:'rp',n:'Centralina',p:[.62,.93],o:[['Original','Mapa de fábrica.'],['Repro conservadora','Mais binário a meio, quase sem fumo. Usa cerca de 55 % do que as peças permitem.'],['Repro agressiva','Usa cerca de 85 % do que as peças permitem. Mais fumo e mais temperatura no escape. Limitador de corte seco (hardcut) às 4900 rpm.'],['Repro à medida','Mapa afinado por ti no Banco de potência: escolhes a pressão do turbo e a injeção. Começa igual à conservadora; podes ir além da agressiva, com mais risco.']]},
 {k:'tb',n:'Turbo',p:[.4,.62],o:[['Original','Turbo pequeno de geometria fixa: enche cedo, mas sufoca acima das ~3500 rpm.'],['Turbo híbrido maior','Compressor maior: muito mais ar em cima, um pouco mais de atraso em baixo. Precisa de repro e de injetores para render.']]},
 {k:'inj',n:'Injetores',p:[.9,.97],o:[['Original','Chegam para a repro com o turbo original.'],['+15 % de caudal','Mais gasóleo por injeção. Só com repro.'],['+30 % de caudal','O que o turbo híbrido precisa para dar tudo. Só com repro.']]},
 {k:'ic',n:'Intercooler',p:[.08,.34],o:[['Original','Pequeno, aquece em puxadas seguidas.'],['Frontal maior','Ar mais frio e denso: mais potência sustentada a partir das ~2000 rpm.']]},
@@ -844,14 +844,14 @@ function ga_calc(){var g=GA.c,E=[];for(var i=0;i<TR.length;i++){var r=TR[i],ic=g
  if(g.cat)m*=g.rp?1+.02*ga_cl((r-1500)/500):1+.01*ga_cl((r-2500)/1000);if(g.egr&&!g.rp)m*=.75;E.push(TN[i]*m)}GA.E=E;GA.cap=GA_CL[g.emb]}
 function ga_eng(r){var E=GA.E;r=Math.max(1000,Math.min(5000,r));for(var i=1;i<TR.length;i++)if(r<=TR[i]){var f=(r-TR[i-1])/(TR[i]-TR[i-1]);return E[i-1]+(E[i]-E[i-1])*f}return 0}
 function ga_pk(f){var bp=0,bpr=0,bt=0,btr=0;for(var r=1000;r<=4900;r+=25){var t=f(r),p=t*r/7023;if(p>bp){bp=p;bpr=r}if(t>bt){bt=t;btr=r}}return{p:bp,pr:bpr,t:bt,tr:btr}}
-function ga_sm(){var g=GA.c;return Math.min(1,(g.rp?[0,.3,.65][g.rp]:0)+(g.inj?(g.rp?.12:.25)*g.inj:0)+(g.rp&&!g.ic?.08:0)+(g.cat?.12:0)-(g.tb&&g.rp?.1:0))}
+function ga_sm(){var g=GA.c;return Math.min(1,(g.rp?[0,.3,.65,.3][g.rp]:0)+(g.inj?(g.rp?.12:.25)*g.inj:0)+(g.rp&&!g.ic?.08:0)+(g.cat?.12:0)-(g.tb&&g.rp?.1:0))}
 function ga_hy(on,r,th){return on?(th>.5&&r>dr_K.lim-450):(th>.6&&r>dr_K.lim-60)}
 function ga_hc(tn){return tn===2&&GA.c.rp===2&&!ga_dead()}
 function ga_dead(){return GA.W.bi<=0||(GA.W.pi<=0&&GA.pf<=0)}
 function ga_hm(){var w=GA.W,m=1;if(ga_dead())return 0;if(GA.pf>0)m*=.42*GA.mf;if(w.tu<=0)m*=.62;else if(w.tu<40)m*=.95;if(w.pi<40)m*=.96;m*=1-(GA.c.ic?.03:.10)*GA.H*(GA.c.rp?1:.3);return m}
 /* esforço: sR binário/215 Nm (nível de um Stage 1, perto do 1.4 16v de 90 cv); T temperatura de escape estimada; sT esforço do turbo */
-function ga_str(){var g=GA.c,e=.8,pk=ga_pk(ga_eng);if(g.cat)e-=.03;if(g.rp)e+=[0,.1,.2][g.rp];if(g.rp&&g.tb)e-=.05;if(g.rp&&g.inj)e+=.05*g.inj;if(!g.rp&&g.inj)e+=.06*g.inj;if(g.ic)e-=g.rp?.1:.02;if(g.fa)e-=.01;if(g.rp&&g.tb&&!g.ic)e+=.12;
-var sT=g.tb?(g.rp?[.7,.75,.82][g.rp]:.6):(g.rp?[.8,.92,1.1][g.rp]+(g.inj&&g.rp?.03*g.inj:0):.8);
+function ga_str(){var g=GA.c,e=.8,pk=ga_pk(ga_eng);if(g.cat)e-=.03;if(g.rp)e+=[0,.1,.2,.1][g.rp];if(g.rp&&g.tb)e-=.05;if(g.rp&&g.inj)e+=.05*g.inj;if(!g.rp&&g.inj)e+=.06*g.inj;if(g.ic)e-=g.rp?.1:.02;if(g.fa)e-=.01;if(g.rp&&g.tb&&!g.ic)e+=.12;
+var sT=g.tb?(g.rp?[.7,.75,.82,.75][g.rp]:.6):(g.rp?[.8,.92,1.1,.92][g.rp]+(g.inj&&g.rp?.03*g.inj:0):.8);
 return {sR:pk.t/215,T:400+330*e,sT:sT,tk:pk.t}}
 function ga_toast(t){var e=document.getElementById('ga-toast');if(!e){e=document.createElement('div');e.id='ga-toast';e.className='ga-toast';document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},4200)}
 function ga_evt(k,old,nw){if(nw<=0&&old>0){if(k==='pi'&&GA.W.bi>0){GA.pf=4.5;GA.mf=1}ga_snd(k==='bi'?'bang':k==='tu'?'whistle':k==='pi'?'puff':'')}var M={bi:['Bronzes e bielas gastos: o motor começa a bater. Pede revisão.','Biela partida! O motor morreu. Reconstrói-o na Garagem.'],pi:['Pistões a sofrer com o calor: perde compressão e deita fumo.','Pistão furado! O motor falha, treme e deita fumo branco. Vai morrer daqui a nada.'],tu:['Turbo com folga no eixo: assobia mais e perde pressão.','Turbo partido: deita fumo azul e ficou quase sem pressão. Troca-o na Garagem.'],em:['A embraiagem já cheira a queimado e patina mais cedo.','Embraiagem queimada: patina sempre. Troca-a na Garagem.']},i=nw<=0&&old>0?1:nw<40&&old>=40?0:-1;if(i<0)return;var t=M[k][i];
@@ -1366,7 +1366,7 @@ function cr_pts(a,lim){var o=[],r;for(r=1000;r<=lim+500;r+=500)o.push(r);a.forEa
 function cr_na(tm,rt,cv,rp,lim){var tp=cv*7023/rp,top=lim+500;return cr_pts([rt,rp],lim).map(function(r){var t=r<=rt?tm*(.72+.28*(r-1000)/Math.max(1,rt-1000)):r<=rp?tm+(tp-tm)*(r-rt)/Math.max(1,rp-rt):tp*(1-.25*(r-rp)/Math.max(1,top-rp));return [r,Math.round(t)]})}
 function cr_tb(tm,r1,r2,cv,rp,lim,d){var tp=cv*7023/rp,top=lim+500,lo=d?.4:.55;return cr_pts([r1,r2,rp],lim).map(function(r){var t=r<=r1?tm*(lo+(1-lo)*(r-1000)/Math.max(1,r1-1000)):r<=r2?tm:r<=rp?tm+(tp-tm)*(r-r2)/Math.max(1,rp-r2):tp*(1-.3*(r-rp)/Math.max(1,top-rp));return [r,Math.round(t)]})}
 var CR=null,CR_K='jogo-carreira',
-CR_PR={rp:[0,250,400],tb:[0,750],inj:[0,450,650],ic:[0,280],fa:[0,60],emb:[0,480],su:[0,450,700],q5:[0,350],cat:[0,80],egr:[0,40],fd:[0,380,380]},
+CR_PR={rp:[0,250,400,550],tb:[0,750],inj:[0,450,650],ic:[0,280],fa:[0,60],emb:[0,480],su:[0,450,700],q5:[0,350],cat:[0,80],egr:[0,40],fd:[0,380,380]},
 CR_TURNO=35,CR_GAS=3,CR_SO={},CR_ME=null,CR_SST=null,
 /* stages: multiplicador de binário e preço de cada passo, por tipo (0 gasóleo turbo, 1 gasolina turbo, 2 gasolina atmosférico) */
 CR_STM=[[1,1.25,1.42,1.58],[1,1.22,1.38,1.55],[1,1.06,1.12,1.2]],
@@ -1863,7 +1863,7 @@ function gx_loop(){requestAnimationFrame(gx_loop);var n=performance.now();if(n-G
 /* ---- garagem ---- */
 function gx_cls(pw){return pw<55?'E':pw<70?'D':pw<90?'C':pw<120?'B':pw<160?'A':'S'}
 function gx_stats(){var e=$('#gx-st');if(!e||!CR)return;var P=cr_P(),a=cr_act(P),me=cr_sim(a),pk=a.id===4?ga_pk(ga_eng):cr_pk(a.id,a.st),kg=a.id===4?dr_mass()-dr_K.drv:OPP[a.id-100].kg,t=a.id===4?Math.min(pk.t,GA.cap):pk.t,pw=pk.p/kg*1000,
-nm=a.id===4?'Fiesta 1.4 TDCi':OPP[a.id-100].sh,mo=a.id===4?(GA.c.rp?['','Repro conservadora','Repro agressiva'][GA.c.rp]:'De origem'):cr_stl(OPP[a.id-100],a.st),
+nm=a.id===4?'Fiesta 1.4 TDCi':OPP[a.id-100].sh,mo=a.id===4?(GA.c.rp?['','Repro conservadora','Repro agressiva','Repro à medida'][GA.c.rp]:'De origem'):cr_stl(OPP[a.id-100],a.st),
 bar=function(l,v,u,f){return '<div class="gx-r"><div><span>'+l+'</span><b>'+v+u+'</b></div><i><u style="width:'+Math.max(3,Math.min(100,f*100)).toFixed(0)+'%"></u></i></div>'};
 e.innerHTML='<div class="gx-hd"><div><span>Carro</span><b>'+cr_h(nm)+'</b></div><div><span>Motor</span><b>'+cr_h(mo)+'</b></div><em class="gx-cl c'+gx_cls(pw)+'">'+gx_cls(pw)+'<small>'+Math.round(pw)+'</small></em></div>'
 +bar('Potência',Math.round(pk.p),' cv',pk.p/330)+bar('Binário',Math.round(t),' Nm',t/420)+bar('Peso',kg,' kg',kg/1600)+bar('0-100',fm(me.t100,1),' s',(16-me.t100)/12)+bar('Vel. máx.',Math.round(me.vmax),' km/h',(me.vmax-120)/180)}
@@ -2526,9 +2526,9 @@ var X6_EXS=[[1,0,0,0],[1.12,3,1,0],[1.3,5,2.5,.45],[1.6,7,4.5,1]];
 CR_PR.ex=[0,90,320,520];
 /* afinação por perfil: b = bar a mais/menos, f = injeção a mais/menos (fração) */
 function x6_all(){var o=load('jogo-afin');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}
-function x6_af(){var o=x6_all()[(CR&&CR.cur)||'Eu'],c=function(v,a,b){v=+v;return isFinite(v)?Math.max(a,Math.min(b,Math.round(v*100)/100)):0};return o?{b:c(o.b,-.2,.3),f:c(o.f,-.1,.15)}:{b:0,f:0}}
+function x6_af(){var o=x6_all()[(CR&&CR.cur)||'Eu'],c=function(v,a,b){v=+v;return isFinite(v)?Math.max(a,Math.min(b,Math.round(v*100)/100)):0};return o?{b:c(o.b,-.2,.4),f:c(o.f,-.1,.2)}:{b:0,f:0}}
 function x6_setAf(a){var o=x6_all();o[(CR&&CR.cur)||'Eu']=a;save('jogo-afin',o)}
-function x6_on(){return !!(GA.c&&GA.c.rp)}
+function x6_on(){return !!(GA.c&&GA.c.rp===3)}
 /* física: a afinação só existe com a centralina reprogramada */
 var X6={xs:0};
 var x6_gc=ga_calc;ga_calc=function(){x6_gc();var g=GA.c,a=x6_on()?x6_af():{b:0,f:0},xs=0;
@@ -2542,7 +2542,7 @@ var x6_gs=ga_str;ga_str=function(){var S=x6_gs(),g=GA.c;if(g.ex===2)S.T-=8;if(g.
  if(x6_on()){var a=x6_af();S.sT+=1.5*a.b;S.T+=1400*X6.xs+200*Math.max(0,a.f)-80*a.b+120*Math.min(0,a.f)}return S};
 var x6_sm=ga_sm;ga_sm=function(){return Math.min(1,x6_sm()+(x6_on()?4*X6.xs+.6*Math.max(0,x6_af().f):0))};
 /* inspeção: linha sem silenciosos é ruído a mais */
-var x6_il=x3_ileg;x3_ileg=function(P){var m=x6_il(P);if(!window.FACIL&&GA.c&&GA.c.ex===3)m.push('escape sem silenciosos (ruído)');return m};
+var x6_il=x3_ileg;x3_ileg=function(P){var m=x6_il(P);if(!window.FACIL&&GA.c&&GA.c.ex===3)m.push('escape sem silenciosos (ruído)');if(!window.FACIL&&x6_on()&&x6_af().f>.05)m.push('fumo a mais (injeção afinada)');return m};
 /* Dyno: as curvas de "antes" contam com a afinação */
 var x6_sig=dy_sig;dy_sig=function(){var a=x6_on()?x6_af():{b:0,f:0};return x6_sig()+'|b'+a.b+'f'+a.f};
 var x6_dd=dy_desc;dy_desc=function(){var d=x6_dd(),a=x6_on()?x6_af():{b:0,f:0};if(a.b||a.f)d+=' · afinação '+x6_bt(a.b)+' bar, '+x6_pt(a.f)+' injeção';return d};
@@ -2556,11 +2556,11 @@ var x6_su=sndU;sndU=function(rpm,thr){var fi=x6_fi(),q=X6_EXS[fi&&GA.c?(GA.c.ex|
 /* ---- painel de afinação no Banco ---- */
 function x6_ui(){var e=document.getElementById('x6-af');if(!e)return;var on=x6_on(),a=x6_af(),tn=DY.tune===2;
  if(!tn){e.innerHTML='<b>Afinação</b><small>Escolhe "Carro da garagem" para afinar o teu Fiesta.</small>';return}
- if(!on){e.innerHTML='<b>Afinação</b><small>Para mexer na pressão do turbo e na injeção precisas da <b>centralina reprogramada</b>. Compra a repro na Loja e monta-a na Garagem.</small>';return}
+ if(!on){e.innerHTML='<b>Afinação</b><small>Para mexer na pressão do turbo e na injeção precisas da <b>Repro à medida</b> (Loja → ECU, 550 €) montada na Garagem. A conservadora e a agressiva são mapas fixos.</small>';return}
  var S=GA.S||(GA.S=ga_str()),pk=ga_pk(ga_eng),T=Math.round(S.T),r=x6_risk(S),
  sl=function(id,lab,v,mn,mx,st,tx){return '<label class="x6-sl"><span>'+lab+' <em id="'+id+'-v">'+tx(v)+'</em></span><input type="range" id="'+id+'" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+v+'"></label>'};
- e.innerHTML='<b>Afinação da centralina</b><small>Mais pressão dá mais ar; mais injeção dá mais força, mas só se houver ar para queimar o gasóleo. O que sobra vira fumo preto e calor nos pistões.</small>'
-  +sl('x6-b','Pressão do turbo',a.b,-.2,.3,.05,function(v){return x6_bt(v)+' bar'})+sl('x6-f','Injeção',a.f,-.1,.15,.05,x6_pt)
+ e.innerHTML='<b>Afinação · Repro à medida</b><small>Mais pressão dá mais ar; mais injeção dá mais força, mas só se houver ar para queimar o gasóleo. O que sobra vira fumo preto e calor nos pistões.</small>'
+  +sl('x6-b','Pressão do turbo',a.b,-.2,.4,.05,function(v){return x6_bt(v)+' bar'})+sl('x6-f','Injeção',a.f,-.1,.2,.05,x6_pt)
   +'<div class="x6-rd"><span>'+Math.round(pk.p)+' cv · '+Math.round(pk.t)+' Nm</span><span>Escape ~'+T+' °C</span><span>Turbo '+Math.round(S.sT*100)+' %</span><span>Bielas '+Math.round(S.sR*100)+' %</span></div>'
   +'<p class="x6-rk '+r[0]+'">'+r[1]+'</p><button type="button" class="btn" data-x6="rst">Repor (0 bar, 0 %)</button>'}
 function x6_risk(S){var bad=[];if(S.T>800)bad.push('pistões (escape a '+Math.round(S.T)+' °C)');else if(S.T>750)bad.push('pistões aquecem');if(S.sT>1)bad.push('turbo acima do limite');if(S.sR>1)bad.push('bielas com binário a mais');if(GA.cap&&ga_pk(ga_eng).t>GA.cap)bad.push('a embraiagem patina');
@@ -2775,7 +2775,7 @@ var FAQ=[
  [['pintur','cor','jante','vinil','estetic'],'Pintura e jantes compram-se na Loja de peças e montam-se na Garagem → Estética. São só visuais: não mudam os tempos.'],
  [['duelo','dois jogadores','2 jogadores','amigo no mesmo','multiplayer'],'No menu, "Duelo a dois": telemóvel deitado, Jogador 1 à esquerda e Jogador 2 à direita, cada um com GÁS e MUDAR. Carregar no GÁS antes do verde é queimar. Não conta para a carreira.'],
  [['escape','ponteira','silencios','linha','som do carro','barulh','ronco'],'O escape compra-se na Loja (Linha esc.) e monta-se na Garagem → Escape. A ponteira só muda o som; a linha inox dá ~1 a 2 % em cima; a linha completa dá até ~4 % com repro, mas ronca na autoestrada e chumba na inspeção por ruído.'],
- [['afin','afinar o turbo','afino','no dyno','no banco','pressao','pressão','injec','boost','mapa'],'No Banco, com "Carro da garagem" e a centralina reprogramada, tens a Afinação: pressão do turbo (−0,2 a +0,3 bar) e injeção (−10 a +15 %). Mais pressão gasta o turbo; mais injeção sem ar a acompanhar dá fumo preto e aquece os pistões. O aviso por baixo diz se é seguro.'],
+ [['afin','afinar o turbo','afino','no dyno','no banco','pressao','pressão','injec','boost','mapa'],'A centralina tem 3 repros: conservadora e agressiva (mapas fixos) e a Repro à medida (550 €). Só com a à medida, no Banco com "Carro da garagem", tens a Afinação: pressão do turbo (−0,2 a +0,4 bar) e injeção (−10 a +20 %). Mais pressão gasta o turbo; mais injeção sem ar a acompanhar dá fumo preto e aquece os pistões. O aviso por baixo diz se é seguro.'],
  [['desafi','fantasma','codigo de desafio','partilh','amigo','contra o'],'Em Carreira → Drags há o Desafio: "Partilhar" gera um código com o teu melhor 400 m; quem o colar em "Correr contra um código" corre contra o teu fantasma, com o teu carro e tempo. Sem dinheiro em jogo; ganha o melhor tempo nos 400 m.'],
  [['luz','verde','vermelha','arvore','arranque','arrancar','partida','queimar'],'No drag, espera pela árvore de luzes: arranca quando acende o VERDE. Se arrancares antes, queimas a partida e perdes.'],
  [['drag','correr','corrida','adversario','inscricao'],'Em Correr escolhes um adversário e pagas a inscrição. É uma corrida em reta: quem chegar primeiro ganha o prémio. O cartão mostra a dificuldade: escolhe os "Fácil" (verde) — os Difícil quase sempre perdes.'],
