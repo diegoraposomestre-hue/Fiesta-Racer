@@ -1,5 +1,5 @@
 /* Fiesta Racer: funciona sem internet. O jogo (index.html) vem sempre da rede quando há ligação, por isso as atualizações chegam logo; sem rede usa a cópia guardada. */
-var V='fr-e031f782b7',CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'];
+var V='fr-4fe7cf87b2',CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(CORE)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==V}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')return;var u=new URL(r.url);
