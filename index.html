@@ -1514,7 +1514,7 @@ h+='<div class="cr-tabs" role="tablist">'+T.map(function(t){return '<button type
 if(CR_TAB==='drag'){h+='<p class="cr-nt">Arranques a dinheiro numa pista fechada, contra carros do teu nível. Pagas a inscrição e gastas combustível do depósito (abastece na Oficina); se ganhares, recebes o prémio. Depois de cada corrida aparece um adversário novo. Tempos estimados com mudanças perfeitas.</p>';
  h+=P.drg.map(function(o,i){var d=cr_dif(o,P),op=OPP[o.id-100];return '<div class="card cr-ev"><div class="cr-eh"><b>'+cr_h(op.n)+'</b><span class="cr-d '+d.c+'">'+d.l+'</span></div><p>'+(o.st?'<span class="cr-sg">Stage '+o.st+'</span> ':'')+dr_mdName(o.md)+' · tu ~'+fm(d.a,1)+' s, ele ~'+fm(d.b,1)+' s</p>'
  +'<div class="cr-ef"><span>Inscrição <b>'+cr_e(o.i)+'</b> · prémio <b>'+cr_e(o.p)+'</b></span><button type="button" class="cr-go" data-cr="race" data-k="drag" data-i="'+i+'"'+(dead?' disabled':'')+'>Correr</button></div></div>'}).join('')
- +'<button type="button" class="btn cr-wd" data-cr="reroll">Procurar outros adversários · '+cr_e(5)+'</button>'}
+ +'<button type="button" class="btn cr-wd" data-cr="reroll">Procurar outros adversários · '+(P.rrd!==P.dia?'grátis hoje':cr_e(5))+'</button>'}
 else if(CR_TAB==='camp'){h+='<p class="cr-nt">Os reis do aço da zona, por ordem. Cada boss vencido abre carros novos no stand. Podes tentar quantas vezes quiseres, mas pagas a inscrição. Todos os bosses correm os 400 m.</p>';
  h+=CR_BS.map(function(b,i){var op=OPP[b.id-100],won=i<P.boss,cur=i===P.boss,o={id:b.id,st:b.st,md:'400'},d=cur?cr_dif(o,P):null,nw=CR_ST.filter(function(s){return s[2]===i+1}).map(function(s){return OPP[s[0]-100].sh});
  return '<div class="card cr-bs'+(won?' won':cur?' cur':' lk')+'"><div class="cr-eh"><b>'+(i+1)+'. '+cr_h(b.nm)+'</b>'+(won?'<span class="cr-d ok">Vencido</span>':cur?'<span class="cr-d '+d.c+'">'+d.l+'</span>':'<span class="cr-d lk">Bloqueado</span>')+'</div><p>'+cr_h(op.n)+(b.st?' <span class="cr-sg">Stage '+b.st+'</span>':'')+(cur?' · tu ~'+fm(d.a,1)+' s, ele ~'+fm(d.b,1)+' s':'')+'</p>'
@@ -1547,7 +1547,7 @@ $('#cr').addEventListener('click',function(ev){var b=ev.target.closest('[data-cr
  else if(a==='loja')location.hash='#loja';
  else if(a==='tab'){CR_TAB=b.dataset.t;cr_ui()}
  else if(a==='buy'||a==='sell'||a==='use'||a==='stage'||a==='rev')cr_do(a,+b.dataset.id);
- else if(a==='reroll'){if(P.eur<5||Date.now()-(CR.rr||0)<700)return;CR.rr=Date.now();P.eur-=5;P.drg=cr_offers(P);cr_save();cr_ui()}
+ else if(a==='reroll'){var x16f=P.rrd!==P.dia;if((!x16f&&P.eur<5)||Date.now()-(CR.rr||0)<700)return;CR.rr=Date.now();if(x16f)P.rrd=P.dia;else P.eur-=5;P.drg=cr_offers(P);cr_save();cr_ui()}
  else if(a==='turno'){if(P.tr)return;P.tr=1;P.eur+=CR_TURNO;cr_log(P,'Turno na oficina',CR_TURNO);cr_save();cr_ui()}
  else if(a==='dormir'){if(dr_G.cr&&!dr_G.cr.go)dr_G.cr=null;P.dia++;P.tr=0;P.drg=cr_offers(P);GA.H=0;cr_log(P,'Novo dia',0);try{x3_day(P)}catch(e){console.error(e)}cr_save();cr_ui();window.scrollTo(0,0)}
  else if(a==='new'){var w=$('#cr-nw');w.hidden=!w.hidden;if(!w.hidden)$('#cr-pn').focus()}
@@ -1954,7 +1954,7 @@ function cr_ui(){var root=$('#cr');if(!root||!CR)return;var P=cr_P();if(!P.drg)P
 var gb=$('#cr-gb');if(gb)gb.innerHTML='<span>Saldo de '+cr_h(gm_nome())+'</span><b>'+cr_e(P.eur)+'</b>';
 h+='<div class="cx-top"><h3 class="cx-t">'+T[CR_TAB]+'</h3><span class="cx-dy">Dia '+P.dia+' · '+P.v+' vit. em '+P.n+' · bosses '+P.boss+'/'+CR_BS.length+'</span></div>';
 if(CR_TAB==='drag'){h+='<p class="cx-nt">Pagas a inscrição e gastas combustível do depósito; se ganhares, recebes o prémio. Depois de cada corrida vem outro adversário.</p><div class="cx-row">'+P.drg.map(function(o,i){return cr_cardO(o,P,i,'drag')}).join('')
- +'<div class="cx-cd cx-more"><button type="button" class="cx-go alt" data-cr="reroll">Outros adversários · '+cr_e(5)+'</button></div></div>'}
+ +'<div class="cx-cd cx-more"><button type="button" class="cx-go alt" data-cr="reroll">Outros adversários · '+(P.rrd!==P.dia?'grátis hoje':cr_e(5))+'</button></div></div>'}
 else if(CR_TAB==='camp'){h+='<p class="cx-nt">Os reis do aço, por ordem. Cada boss vencido abre carros novos no stand.'+(P.boss>=CR_BS.length?' Venceste-os todos!':'')+'</p><div class="cx-row" id="cx-camp">'+CR_BS.map(function(b,i){return cr_cardO({id:b.id,st:b.st,md:'400',i:b.i,p:b.p,nm:b.nm},P,i,'boss',i>P.boss,i<P.boss)}).join('')+'</div>'}
 else if(CR_TAB==='mt'){h+=x3_metas()}
 else if(CR_TAB==='stand'){var ids=Object.keys(P.cars).map(Number),av=CR_ST.filter(function(s){return !P.cars[s[0]]&&s[2]<=P.boss}),lk=CR_ST.filter(function(s){return !P.cars[s[0]]&&s[2]>P.boss});
@@ -2901,6 +2901,26 @@ function x15_init(){var v=document.getElementById('v-banco');if(!v||document.get
  document.addEventListener('click',function(e){if(e.target.closest('[data-x15=afx]'))x15_af(false)});
  pd.addEventListener('contextmenu',function(e){e.preventDefault()});
  window.addEventListener('resize',x15_fit);window.addEventListener('hashchange',function(){x15_af(false);setTimeout(x15_fit,30)});setTimeout(x15_fit,50);setInterval(function(){if(v.classList.contains('on'))x15_fit()},800)}
+/* ---------- passo 26: ajustes (menu deitado cabe todo, ECU, desafio à vista deitado, cartões compactos em ecrãs baixos, etiquetas da loja desencontradas deitado) ---------- */
+/* A troca grátis de adversários (1 por dia) é feita por patches R no build.py (cr.js e cr2.js). */
+function x16_L(){return innerWidth>innerHeight&&innerHeight<=520}
+function x16_gf(){var r=document.querySelector('#cr .gf-row'),m=document.querySelector('#cr .cx-more');if(!r||!m||!x16_L())return;
+ var sp=r.querySelector('span');if(sp){var mt=sp.textContent.match(/é ([0-9,]+) s/);sp.textContent=mt?'Melhor 400 m: '+mt[1]+' s':'Sem recorde nos 400 m'}
+ m.classList.add('x16m');r.classList.add('x16g');m.appendChild(r)}
+var x16_ui=cr_ui;cr_ui=function(){x16_ui();try{if(CR_TAB==='drag')x16_gf()}catch(e){console.error(e)}};
+function x16_init(){try{GX_LB.rp='ECU'}catch(e){}
+ var st=document.createElement('style');st.textContent=
+ '@media (orientation:landscape) and (max-height:500px){body #v-menu .gm-mn{gap:clamp(3px,1.6vh,8px)}body #v-menu .gm-bt{gap:clamp(3px,1.2vh,6px)}'
+ +'body #v-menu .gm-bt .gm-b{font-size:clamp(12px,3.9vh,15px);padding:clamp(3px,1.3vh,7px) 14px clamp(5px,2.1vh,10px)}'
+ +'body #v-menu .gm-sd .gm-b{font-size:clamp(11px,3.4vh,13px);padding:clamp(3px,1.3vh,7px) 12px clamp(5px,2.1vh,10px)}}'
+ +'@media (orientation:landscape){#v-loja .lj-h[aria-label="Embraiagem"] span,#v-loja .lj-h[aria-label="Catalisador"] span,#v-loja .lj-h[aria-label="Suspensão"] span{position:relative;top:18px}}'
+ +'#cr .cx-more.x16m{display:flex;flex-direction:column;justify-content:center;gap:6px}'
+ +'#cr .gf-row.x16g{flex-direction:column;align-items:stretch;gap:5px;margin:0}'
+ +'#cr .gf-row.x16g span{font-size:14px;text-align:center}'
+ +'@media (orientation:landscape) and (max-height:380px){#cr .cx-top{margin-top:-4px;margin-bottom:-4px}#cr .cx-t{font-size:15px}#cr .cx-ch{padding-top:1px;padding-bottom:1px}#cr .cx-im{height:32px}#cr .cx-im img{height:100%;width:auto}#cr .cx-in{line-height:1.05;padding-top:2px;padding-bottom:2px}#cr .cx-go{min-height:28px;padding-top:2px;padding-bottom:2px}#cr .cx-tip{display:none}#cr .cx-bot{padding:2px 0}#cr .cx-tabs button{min-height:30px;padding-top:2px;padding-bottom:2px}#cr .cx-row{padding-top:2px;padding-bottom:2px}}'
+ +'#cr .gf-row.x16g button{min-height:32px;white-space:normal;line-height:1.15;padding:3px 6px}';
+ document.head.appendChild(st);
+ var rt=0,lo=x16_L();window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){var l=x16_L();if(l!==lo){lo=l;if(location.hash==='#carreira'&&CR_TAB==='drag')try{cr_ui()}catch(e){}}},200)})}
 
 try{cr_init()}catch(e){var crE=document.getElementById('cr');if(crE)crE.textContent='A carreira não arrancou ('+String(e&&e.message).slice(0,90)+').'}
 try{gm_init()}catch(e){console.error(e)}
@@ -2925,6 +2945,7 @@ try{x12_init()}catch(e){console.error(e)}
 try{x13_init()}catch(e){console.error(e)}
 try{x14_init()}catch(e){console.error(e)}
 try{x15_init()}catch(e){console.error(e)}
+try{x16_init()}catch(e){console.error(e)}
 try{(function(){var pk=document.getElementById('gx-park');[document.querySelector('.ga-chc'),document.getElementById('ga-warn'),document.getElementById('ga-hl')].forEach(function(n){if(n)pk.appendChild(n)})})();gx_init()}catch(e){console.error(e)}
 try{ae_init()}catch(e){var aeE=document.getElementById('dr-sub');if(aeE)aeE.textContent='A autoestrada não arrancou ('+String(e&&e.message).slice(0,90)+').'}
 
@@ -2998,7 +3019,7 @@ var S=[
  {at:'loja',t:'A Loja',b:'Toca numa peça da prateleira. Começa pela <b>ECU</b> (a centralina): é a que mais ajuda no início.',hl:'.lj-h[data-c]',pick:'Centralina',go:function(){return !!vis('#lj-pn')}},
  {at:'loja',t:'Comprar',b:'Aqui vês o que a peça dá (<b>+11 cv</b>) e o preço. Escolhe a <b>Repro conservadora</b> (250 €), toca em <b>Comprar</b> e outra vez para confirmar.',hl:'[data-lj=buy]',go:function(){return own('rp')>1}},
  {at:'loja',t:'Boa compra! 🛒',b:'Comprar não chega: a peça só funciona <b>montada</b>. Vamos à Garagem.',bt:'Ir à Garagem',nx:function(){location.hash='#garagem'}},
- {at:'garagem',t:'Montar',b:'Abre <b>Eletrónica</b>, toca na <b>Centralina</b> e depois em <b>Montar</b>.',hl:'[data-gx=fit],[data-gx=cat][data-i="0"],[data-gx=grp][data-g="1"]',go:function(){try{return J().GA.c.rp>0}catch(e){return false}}},
+ {at:'garagem',t:'Montar',b:'Abre <b>Eletrónica</b>, toca na <b>ECU</b> e depois em <b>Montar</b>.',hl:'[data-gx=fit],[data-gx=cat][data-i="0"],[data-gx=grp][data-g="1"]',go:function(){try{return J().GA.c.rp>0}catch(e){return false}}},
  {at:'garagem',t:'Atenção às combinações',b:'Algumas peças precisam de outras. Ex.: o <b>turbo maior</b> só rende com <b>centralina (repro)</b> e <b>injetores</b>. A Garagem avisa-te quando falta algo.',bt:'Percebi'},
  {at:'garagem',t:'Saúde do carro',b:(CF.facil?'Correr gasta o motor (devagar). Em':'Correr gasta o motor e a embraiagem. Em')+' <b>Diagnóstico → Saúde</b> vês o estado e fazes a revisão. Motor partido = não corre.',hl:'[data-gx=grp][data-g="5"]',bt:'OK'},
  {at:'autoestrada',t:'Vamos conduzir 🚗',b:'Deita o telemóvel. Segura <b>ACELERAR</b>.',bt:'Ir à Autoestrada',nx:function(){location.hash='#autoestrada'},go:function(){try{return J().G.cars[0].v>3}catch(e){return false}},top:1},
