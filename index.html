@@ -3034,7 +3034,7 @@ function x19_init(){var st=document.createElement('style');st.textContent='.lj-b
  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-x19=sell]');if(!b)return;e.preventDefault();e.stopPropagation();x19_sell()},true);
  var sv=cr_save;cr_save=function(){x19_neg();return sv.apply(this,arguments)};x19_neg();try{cr_save()}catch(e){}}
 /* ---------- passo 30 (ideia do Duarte): os dias custam tempo — dormir só de 15 em 15 min reais e no máximo 6 corridas por dia ---------- */
-var X20={SONO:15*60*1000,MAX:6};
+var X20={SONO:15*60*1000,MAX:10};
 function x20_on(){try{return !x11_on()}catch(e){return true}}
 function x20_falta(P){return Math.max(0,(P.slT||0)+X20.SONO-Date.now())}
 function x20_mmss(ms){var s=Math.ceil(ms/1000),m=Math.floor(s/60);s%=60;return m+':'+(s<10?'0':'')+s}
