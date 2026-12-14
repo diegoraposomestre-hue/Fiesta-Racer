@@ -2379,7 +2379,7 @@ var x3_cf=cr_fin;cr_fin=function(r){var G=dr_G,cr=G.cr,c=G.cars&&G.cars[0],ev=nu
   if(win){x3_ach('v1');if(ev.nt){x3_ach('noite');g+=x3_spDone(P,'night',ev)}if(ev.ch){x3_ach('chuva');g+=x3_spDone(P,'rain',ev)}if(ev.bo)g+=x3_spDone(P,'burn',ev);if(ev.k==='boss'){x3_ach('boss');g+=x3_spDone(P,'boss',ev);if(ev.j===CR_BS.length-1)x3_ach('mestre')}if(P.stk>=3)g+=x3_spDone(P,'win3',ev)}
   if(!ev.auto&&ev.rt!=null&&ev.rt>0&&ev.rt<.3)g+=x3_spDone(P,'reac',ev);if(ev.t400)g+=x3_spDone(P,'t400',ev);
   /* GNR: IPO em atraso ou peças ilegais */
-  var id=cr.me;if(id===4){var ip=x3_ipo(P),il=x3_ileg(P),pr=(P.dia>ip.ate?.1:0)+(il.length?.04:0);if(Math.random()<pr){var mt=P.dia>ip.ate?250:300;P.eur-=mt;cr_log(P,'Operação STOP da GNR',-mt);m='Operação STOP da GNR: '+(P.dia>ip.ate?'IPO em atraso':il[0])+'. Multa de '+cr_e(mt)+'.'}}
+  var id=cr.me;if(id===4){var ip=x3_ipo(P),il=x3_ileg(P),pr=(P.dia>ip.ate?.1:0)+(il.length?.04:0);if(Math.random()<pr){var mt=P.dia>ip.ate?250:300,x19p=Math.min(mt,Math.max(0,P.eur));P.eur-=x19p;cr_log(P,'Operação STOP da GNR',-x19p);m='Operação STOP da GNR: '+(P.dia>ip.ate?'IPO em atraso':il[0])+'. Multa de '+cr_e(mt)+(x19p<mt?' (só tinhas '+cr_e(x19p)+', levaram tudo)':'')+'.'}}
   if(P.eur>=5000)x3_ach('rico');if(g)q.eur=P.eur;if(m)q.w=(q.w?q.w+' ':'')+m;q.eur=P.eur;cr_save()}}catch(e){console.error(e)}return q};
 var x3_au=ae_upd;ae_upd=function(rdt){x3_au(rdt);try{var c=dr_G.cars&&dr_G.cars[0],P=x3_P();if(!c||!P)return;var R=x3_rec(P),v=c.v*3.6;if(v>(R.vmax||0)){R.vmax=Math.round(v);if(v>=200)x3_ach('v200')}
  if(X3.ae.x==null||c.x<X3.ae.x){X3.ae.x=c.x;return}var dx=c.x-X3.ae.x;X3.ae.x=c.x;if(dx>0&&dx<200){X3.ae.d+=dx;if(X3.ae.d>=200){R.km=+(((R.km||0)+X3.ae.d/1000).toFixed(2));X3.ae.d=0;if(R.km>=100)x3_ach('km100');x3_spDone(P,'km',{});cr_save()}}}catch(e){}};
@@ -3013,6 +3013,25 @@ function x18_init(){try{Object.keys(X18_L).forEach(function(k){LJ_HS[k]=X18_L[k]
  +'@media (prefers-reduced-motion:reduce){#lj-pn.x18{animation:none!important}}';
  document.head.appendChild(st);
  window.addEventListener('hashchange',function(){if(location.hash!=='#loja'&&window.GX)GX.lo=false})}
+/* ---------- passo 29 (ideias do Duarte): vender peças conforme o estado + saldo nunca negativo ---------- */
+function x19_mt(P,k,j){try{if(GA&&GA.c&&GA.c[k]===j)return true}catch(e){}return !!(P.c&&P.c[k]===j)}
+/* valor de venda: 40 % do preço novo × estado da peça (turbo e embraiagem gastam-se; as outras contam como 100 %) */
+function x19_val(P,k,j){var pr=(CR_PR[k]||[])[j]||0,e=100;try{if(k==='tb')e=P.wp.tu[j];else if(k==='emb')e=P.wp.em[j]}catch(x){}
+ e=Math.max(0,Math.min(100,e==null?100:e));return {v:Math.max(5,Math.round(pr*.4*e/100/5)*5),e:Math.round(e)}}
+var x19_ui0=lj_ui;lj_ui=function(){x19_ui0();try{x19_pn()}catch(e){console.error(e)}};
+function x19_pn(){if(!GX.lo||!CR)return;var P=cr_P(),cats=lj_cats(),cat=cats[GX.cat];if(!cat||!P.own||!P.own[cat.k])return;var its=lj_items(cat),it=its[GX.sel];if(!it||!it.own)return;
+ var bx=document.querySelector('#lj-dt .lj-buy');if(!bx)return;var k=cat.k,j=it.j,mt=x19_mt(P,k,j),q=x19_val(P,k,j),cf=X19.cf&&Date.now()-X19.cf<5000;
+ bx.insertAdjacentHTML('beforeend',mt?'<span class="x19-nt">Está montada. Para a vender, monta outra na Garagem primeiro.</span>'
+  :'<button type="button" class="lj-bt x19-sl'+(cf?' cf':'')+'" data-x19="sell">'+(cf?'Confirmar venda':'Vender por '+cr_e(q.v))+'</button><span class="x19-nt">Estado '+q.e+' % · nova custa '+cr_e(it.pr)+'</span>')}
+var X19={cf:0};
+function x19_sell(){var P=cr_P(),cats=lj_cats(),cat=cats[GX.cat],it=lj_items(cat)[GX.sel];if(!it||!it.own)return;var k=cat.k,j=it.j;if(x19_mt(P,k,j))return;
+ if(X19.cf&&Date.now()-X19.cf<400)return;if(!(X19.cf&&Date.now()-X19.cf<5000)){X19.cf=Date.now();lj_ui();setTimeout(function(){if(X19.cf&&Date.now()-X19.cf>=5000){X19.cf=0;lj_ui()}},5100);return}X19.cf=0;
+ var q=x19_val(P,k,j),nm=cr_pn(k,j);P.own[k][j]=0;P.eur+=q.v;cr_log(P,'Vendeste '+nm+' ('+q.e+' %)',q.v);ga_toast('Vendeste '+nm+' por '+cr_e(q.v)+'.');cr_save();cr_ui();gm_bar();lj_ui()}
+/* o dinheiro nunca fica abaixo de 0: as multas levam no máximo o que tens; saves antigos com saldo negativo voltam a 0 */
+function x19_neg(){try{if(!CR||!CR.p)return;Object.keys(CR.p).forEach(function(n){var P=CR.p[n];if(P&&typeof P.eur==='number'&&P.eur<0){var d=P.eur;P.eur=0;try{cr_log(P,'Dívida de multas perdoada',-d)}catch(e){}}})}catch(e){}}
+function x19_init(){var st=document.createElement('style');st.textContent='.lj-bt.x19-sl{background:#8a5a12;border-color:#17181c}.lj-bt.x19-sl.cf{background:#ff8a1f;color:#17181c}.x19-nt{display:block;width:100%;font:400 15px "VT323",ui-monospace,monospace;color:#a9b2c1}';document.head.appendChild(st);
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-x19=sell]');if(!b)return;e.preventDefault();e.stopPropagation();x19_sell()},true);
+ var sv=cr_save;cr_save=function(){x19_neg();return sv.apply(this,arguments)};x19_neg();try{cr_save()}catch(e){}}
 
 try{cr_init()}catch(e){var crE=document.getElementById('cr');if(crE)crE.textContent='A carreira não arrancou ('+String(e&&e.message).slice(0,90)+').'}
 try{gm_init()}catch(e){console.error(e)}
@@ -3040,6 +3059,7 @@ try{x15_init()}catch(e){console.error(e)}
 try{x16_init()}catch(e){console.error(e)}
 try{x17_init()}catch(e){console.error(e)}
 try{x18_init()}catch(e){console.error(e)}
+try{x19_init()}catch(e){console.error(e)}
 try{(function(){var pk=document.getElementById('gx-park');[document.querySelector('.ga-chc'),document.getElementById('ga-warn'),document.getElementById('ga-hl')].forEach(function(n){if(n)pk.appendChild(n)})})();gx_init()}catch(e){console.error(e)}
 try{ae_init()}catch(e){var aeE=document.getElementById('dr-sub');if(aeE)aeE.textContent='A autoestrada não arrancou ('+String(e&&e.message).slice(0,90)+').'}
 
