@@ -2719,14 +2719,20 @@ var x10_cu=cl_ui;cl_ui=function(){x10_cu();try{x10_clb();var b=document.getEleme
 function x10_cdn(e){if(x10_clm()!=='s')return;var b=e.target.closest&&e.target.closest('#cl-b');if(!b)return;e.preventDefault();e.stopPropagation();var c=dr_G.cars&&dr_G.cars[0];if(!c||c.clOut)return;
  try{b.setPointerCapture(e.pointerId)}catch(x){}
  if(dr_G.st==='run'&&!c.go){cl_rel();return}c.clH=1;X10.pid=e.pointerId;x10_clb()}
-function x10_cup(e){if(x10_clm()!=='s')return;var c=dr_G.cars&&dr_G.cars[0];if(!c||!c.clH)return;if(X10.pid!=null&&e.pointerId!==X10.pid)return;X10.pid=null;c.clH=0;if(!c.clOut&&(dr_G.st==='count'||dr_G.st==='run'))cl_rel();x10_clb()}
+function x10_cup(e){if(x10_clm()!=='s')return;var c=dr_G.cars&&dr_G.cars[0];if(!c||!c.clH)return;if(X10.pid!=null&&e.pointerId!==X10.pid)return;if(e.type==='pointercancel'&&e.pointerType!=='mouse'){X10.cx=1;return}X10.pid=null;X10.cx=0;c.clH=0;if(!c.clOut&&(dr_G.st==='count'||dr_G.st==='run'))cl_rel();x10_clb()}
 function x10_init(){var st=document.createElement('style');st.textContent='#x10-b{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 58px);z-index:44;width:min(44vw,270px);background:rgba(16,18,24,.92);border:2px solid #3a3e46;border-radius:10px;padding:8px 10px;pointer-events:none;font:400 12px "Silkscreen",ui-monospace,monospace;color:#eef1f5;text-align:center}#x10-b[hidden]{display:none}#x10-b b{display:block;font-size:11px;color:#a9b2c1;margin-bottom:4px}'
  +'.x10-r{position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,#2b4f86 0%,#3b3f48 45%,#3b3f48 80%,#7a2a2a 100%)}.x10-g{position:absolute;top:0;bottom:0;left:'+((X10.C-X10.HW)*100)+'%;width:'+(X10.HW*200)+'%;background:#3ad07a;border-radius:3px}.x10-n{position:absolute;top:-4px;width:4px;height:24px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 6px #fff}'
  +'.x10-h{height:6px;margin-top:6px;border-radius:3px;background:#24262c;overflow:hidden}.x10-h i{display:block;height:100%;width:0;background:#ffb020}.x10-t{display:block;margin-top:4px;font-size:13px}#x10-b.ok .x10-t{color:#3ad07a}#x10-b.hot .x10-t{color:#ff5b52}'
  +'#dr-pad #cl-b.hd{border-color:#ffb020;background:#5a4512;transform:translateY(2px)}';document.head.appendChild(st);
  document.body.insertAdjacentHTML('beforeend','<div id="x10-b" hidden><b>Burnout: ponteiro no verde</b><div class="x10-r"><div class="x10-g"></div><div class="x10-n"></div></div><div class="x10-h"><i></i></div><span class="x10-t"></span></div>');
- document.addEventListener('pointerdown',x10_cdn,true);document.addEventListener('pointerup',x10_cup,true);document.addEventListener('pointercancel',x10_cup,true);
+ document.addEventListener('pointerdown',x10_cdn,true);document.addEventListener('touchend',x10_tend,{capture:true,passive:true});document.addEventListener('pointerup',x10_cup,true);document.addEventListener('pointercancel',x10_cup,true);
  window.addEventListener('hashchange',function(){if(X10.b)x10_end(true)})}
+
+/* o Android às vezes "cancela" o toque da embraiagem quando entra o 2.º dedo (acelerador): aí a embraiagem fica presa
+   e só larga quando o dedo sai mesmo de cima do botão (nenhum toque ativo por cima dele) */
+function x10_tend(e){if(!X10.cx)return;var c=dr_G.cars&&dr_G.cars[0],b=document.getElementById('cl-b');if(!c||!c.clH||!b){X10.cx=0;return}
+ var r=b.getBoundingClientRect(),m=24,on=Array.prototype.some.call(e.touches||[],function(t){return t.clientX>=r.left-m&&t.clientX<=r.right+m&&t.clientY>=r.top-m&&t.clientY<=r.bottom+m});
+ if(on)return;X10.cx=0;X10.pid=null;c.clH=0;if(!c.clOut&&(dr_G.st==='count'||dr_G.st==='run'))cl_rel();x10_clb()}
 
 /* ---------- passo 21: sandbox (só no jogo gerado com window.SANDBOX; nos outros não faz nada) ---------- */
 function x11_on(){return !!window.SANDBOX}
