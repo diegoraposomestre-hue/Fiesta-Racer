@@ -2921,6 +2921,24 @@ function x16_init(){try{GX_LB.rp='ECU'}catch(e){}
  +'#cr .gf-row.x16g button{min-height:32px;white-space:normal;line-height:1.15;padding:3px 6px}';
  document.head.appendChild(st);
  var rt=0,lo=x16_L();window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){var l=x16_L();if(l!==lo){lo=l;if(location.hash==='#carreira'&&CR_TAB==='drag')try{cr_ui()}catch(e){}}},200)})}
+/* ---------- passo 27: transição entre ecrãs (cortina escura com risca laranja que sai para a esquerda + o ecrã novo aparece suave) ---------- */
+var X17={h:null};
+function x17_go(){var h=(location.hash||'').slice(1);if(h===X17.h)return;var pr=X17.h;X17.h=h;if(pr===null)return;
+ try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
+ var o=document.getElementById('x17');if(!o)return;o.classList.remove('run');void o.offsetWidth;o.classList.add('run');
+ var v=document.querySelector('[id^="v-"].on');if(v){v.classList.remove('x17v');void v.offsetWidth;v.classList.add('x17v')}}
+function x17_init(){var st=document.createElement('style');st.textContent=
+ '#x17{position:fixed;inset:0;z-index:9990;pointer-events:none;visibility:hidden;overflow:hidden}'
+ +'#x17 i{position:absolute;top:-10%;bottom:-10%;left:-15%;width:130%;background:#14161b;transform:translateX(130%) skewX(-12deg)}'
+ +'#x17 i:after{content:"";position:absolute;top:0;bottom:0;right:-14px;width:14px;background:#ff8a1f}'
+ +'#x17.run{visibility:visible;animation:x17h .46s step-end forwards}'
+ +'#x17.run i{animation:x17w .46s cubic-bezier(.6,0,.3,1) forwards}'
+ +'@keyframes x17w{0%{transform:translateX(0) skewX(-12deg)}25%{transform:translateX(0) skewX(-12deg)}100%{transform:translateX(-140%) skewX(-12deg)}}'
+ +'@keyframes x17h{0%{visibility:visible}100%{visibility:hidden}}'
+ +'.x17v{animation:x17f .4s ease-out}@keyframes x17f{0%,25%{opacity:.35}100%{opacity:1}}'
+ +'@media (prefers-reduced-motion:reduce){#x17{display:none}.x17v{animation:none}}';
+ document.head.appendChild(st);document.body.insertAdjacentHTML('beforeend','<div id="x17" aria-hidden="true"><i></i></div>');
+ X17.h=(location.hash||'').slice(1);window.addEventListener('hashchange',function(){setTimeout(x17_go,0)})}
 
 try{cr_init()}catch(e){var crE=document.getElementById('cr');if(crE)crE.textContent='A carreira não arrancou ('+String(e&&e.message).slice(0,90)+').'}
 try{gm_init()}catch(e){console.error(e)}
@@ -2946,6 +2964,7 @@ try{x13_init()}catch(e){console.error(e)}
 try{x14_init()}catch(e){console.error(e)}
 try{x15_init()}catch(e){console.error(e)}
 try{x16_init()}catch(e){console.error(e)}
+try{x17_init()}catch(e){console.error(e)}
 try{(function(){var pk=document.getElementById('gx-park');[document.querySelector('.ga-chc'),document.getElementById('ga-warn'),document.getElementById('ga-hl')].forEach(function(n){if(n)pk.appendChild(n)})})();gx_init()}catch(e){console.error(e)}
 try{ae_init()}catch(e){var aeE=document.getElementById('dr-sub');if(aeE)aeE.textContent='A autoestrada não arrancou ('+String(e&&e.message).slice(0,90)+').'}
 
