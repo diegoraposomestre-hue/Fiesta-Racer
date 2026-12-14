@@ -3032,6 +3032,26 @@ function x19_neg(){try{if(!CR||!CR.p)return;Object.keys(CR.p).forEach(function(n
 function x19_init(){var st=document.createElement('style');st.textContent='.lj-bt.x19-sl{background:#8a5a12;border-color:#17181c}.lj-bt.x19-sl.cf{background:#ff8a1f;color:#17181c}.x19-nt{display:block;width:100%;font:400 15px "VT323",ui-monospace,monospace;color:#a9b2c1}';document.head.appendChild(st);
  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-x19=sell]');if(!b)return;e.preventDefault();e.stopPropagation();x19_sell()},true);
  var sv=cr_save;cr_save=function(){x19_neg();return sv.apply(this,arguments)};x19_neg();try{cr_save()}catch(e){}}
+/* ---------- passo 30 (ideia do Duarte): os dias custam tempo — dormir só de 15 em 15 min reais e no máximo 6 corridas por dia ---------- */
+var X20={SONO:15*60*1000,MAX:6};
+function x20_on(){try{return !x11_on()}catch(e){return true}}
+function x20_falta(P){return Math.max(0,(P.slT||0)+X20.SONO-Date.now())}
+function x20_mmss(ms){var s=Math.ceil(ms/1000),m=Math.floor(s/60);s%=60;return m+':'+(s<10?'0':'')+s}
+function x20_rd(P){if(P.rdD!==P.dia){P.rdD=P.dia;P.rd=0}return P.rd||0}
+/* bloquear dormir antes do tempo (fase de captura: corre antes do handler da carreira) */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cr=dormir]');if(!b||!x20_on()||!CR)return;var P=cr_P(),f=x20_falta(P);
+ if(f>0){e.preventDefault();e.stopImmediatePropagation();ga_toast('Ainda não tens sono. Podes dormir daqui a '+x20_mmss(f)+' (tempo real).');return}P.slT=Date.now()},true);
+/* limite de corridas por dia */
+var x20_rc=cr_race;cr_race=function(k,j){if(x20_on()&&CR){var P=cr_P();if(x20_rd(P)>=X20.MAX){ga_toast('Já fizeste '+X20.MAX+' corridas hoje. Tu e o carro precisam de descanso: dorme na Oficina.');return}}return x20_rc(k,j)};
+var x20_go=cr_go;cr_go=function(){var c=dr_G.cr,P=c&&CR&&CR.p[c.pl];if(P&&x20_on()){x20_rd(P);P.rd=(P.rd||0)+1}return x20_go()};
+/* mostrar o contador no botão de dormir e as corridas de hoje */
+var x20_ui=cr_ui;cr_ui=function(){x20_ui();try{x20_lb()}catch(e){}};
+function x20_lb(){if(!x20_on()||!CR)return;var P=cr_P(),f=x20_falta(P);
+ document.querySelectorAll('[data-cr=dormir]').forEach(function(b){if(!b.dataset.x20)b.dataset.x20=b.textContent;b.textContent=f>0?'Dormir · daqui a '+x20_mmss(f):b.dataset.x20;b.classList.toggle('x20-w',f>0)});
+ var t=document.querySelector('#cr .cx-top');if(t&&(CR_TAB==='drag'||CR_TAB==='camp')){var n=x20_rd(P),e=document.getElementById('x20-rd');if(!e){t.insertAdjacentHTML('beforeend','<span id="x20-rd" class="x20-rd"></span>');e=document.getElementById('x20-rd')}
+  e.textContent='Corridas hoje: '+n+'/'+X20.MAX;e.classList.toggle('max',n>=X20.MAX)}}
+function x20_init(){var st=document.createElement('style');st.textContent='.x20-w{opacity:.6}.x20-rd{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:6px;background:#1d1f25;border:2px solid #2c2f37;color:#cfd3d9;font:400 15px "VT323",ui-monospace,monospace;white-space:nowrap}.x20-rd.max{border-color:#e5484d;color:#ff8a8a}';document.head.appendChild(st);
+ setInterval(function(){if(location.hash==='#carreira'){try{x20_lb()}catch(e){}}},1000)}
 
 try{cr_init()}catch(e){var crE=document.getElementById('cr');if(crE)crE.textContent='A carreira não arrancou ('+String(e&&e.message).slice(0,90)+').'}
 try{gm_init()}catch(e){console.error(e)}
@@ -3060,6 +3080,7 @@ try{x16_init()}catch(e){console.error(e)}
 try{x17_init()}catch(e){console.error(e)}
 try{x18_init()}catch(e){console.error(e)}
 try{x19_init()}catch(e){console.error(e)}
+try{x20_init()}catch(e){console.error(e)}
 try{(function(){var pk=document.getElementById('gx-park');[document.querySelector('.ga-chc'),document.getElementById('ga-warn'),document.getElementById('ga-hl')].forEach(function(n){if(n)pk.appendChild(n)})})();gx_init()}catch(e){console.error(e)}
 try{ae_init()}catch(e){var aeE=document.getElementById('dr-sub');if(aeE)aeE.textContent='A autoestrada não arrancou ('+String(e&&e.message).slice(0,90)+').'}
 
