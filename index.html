@@ -468,7 +468,7 @@ body.gm-race{overflow:hidden}body.gm-race .gm-bar{display:none}
 <p class="dr-nt">Ganhos estimados para o 1.4 TDCi 8v de 68 cv, com a mesma simulação do Banco e da Pista. Na estrada, mudanças de potência e de suspensão têm de ser aprovadas pelo IMT para o carro passar na inspeção.</p>
 </section>
 
-<section class="view lj" id="v-loja"><div class="lj-sc"><canvas id="lj-cv" class="gx-cv" aria-label="Loja de peças"></canvas><div class="lj-hs" id="lj-hs"></div><p class="lj-hint">Toca numa secção da loja para veres as peças.</p></div><div class="lj-pn" id="lj-pn" hidden><div class="lj-cat" id="lj-cat"></div><div class="lj-its" id="lj-its"></div><div class="lj-dt" id="lj-dt"></div></div></section>
+<section class="view lj" id="v-loja"><div class="lj-sc"><canvas id="lj-cv" class="gx-cv" aria-label="Loja de peças"></canvas><div class="lj-hs" id="lj-hs"></div><p class="lj-hint">Toca numa peça da loja para veres as opções.</p></div><div class="lj-pn" id="lj-pn" hidden><div class="lj-cat" id="lj-cat"></div><div class="lj-its" id="lj-its"></div><div class="lj-dt" id="lj-dt"></div></div></section>
 <section class="view" id="v-pista"><h2 id="dr-h2">Autoestrada</h2><p class="sub" id="dr-sub">Arranque parado ou recuperação 80-120 km/h em 5.ª. Escolhe a prova, o carro e um adversário, espera pelo verde e muda perto do vermelho. Teclado: ↑ acelera, ↓ trava, → e ← mudam, C muda a câmara, Espaço começa.</p>
 <div class="cr-pb" id="cr-pb"></div>
 <div class="card dr-cfg">
@@ -2941,7 +2941,7 @@ function x17_init(){var st=document.createElement('style');st.textContent=
  X17.h=(location.hash||'').slice(1);window.addEventListener('hashchange',function(){setTimeout(x17_go,0)})}
 /* ---------- passo 28: loja arrumada por secções (cena com placas por secção + painel ao estilo Pixel Car Racer) ---------- */
 var X18_S=[{k:'mo',n:'Motor',ic:'rp',c:['rp','inj','egr']},{k:'tu',n:'Turbo e admissão',ic:'tb',c:['tb','ic','fa']},{k:'es',n:'Escape',ic:'ex',c:['ex','cat']},
- {k:'tr',n:'Transmissão',ic:'emb',c:['emb','q5','fd']},{k:'ch',n:'Chassis e rodas',ic:'su',c:['su','pn']},{k:'et',n:'Estética',ic:'pt',c:['pt','jt']},{k:'st',n:'Kits Stage',ic:'st',c:['st']}];
+ {k:'tr',n:'Transmissão',ic:'emb',c:['emb','q5','fd']},{k:'ch',n:'Chassis',ic:'su',c:['su']},{k:'et',n:'Rodas e estética',ic:'pn',c:['pn','pt','jt']},{k:'st',n:'Kits Stage',ic:'st',c:['st']}];
 var X18_SH={rp:'ECU',tb:'Turbo',inj:'Injetores',ic:'Intercooler',fa:'Filtro de ar',emb:'Embraiagem',su:'Suspensão',q5:'5.ª velocidade',fd:'Relação final',ex:'Linha de escape',cat:'Catalisador',egr:'EGR',st:'Kits Stage',pn:'Pneus',pt:'Pintura',jt:'Jantes'};
 /* secções presentes, com os índices das categorias (em lj_cats) por ordem; o que não estiver listado vai para "Outros" */
 function x18_secs(){var cats=lj_cats(),usd={},out=[];X18_S.forEach(function(s){var ix=[];s.c.forEach(function(k){cats.forEach(function(c,i){if(c.k===k){ix.push(i);usd[i]=1}})});if(ix.length)out.push({k:s.k,n:s.n,ic:s.ic,ix:ix})});
@@ -2949,11 +2949,23 @@ function x18_secs(){var cats=lj_cats(),usd={},out=[];X18_S.forEach(function(s){v
 function x18_secOf(ci){var s=x18_secs();for(var i=0;i<s.length;i++)if(s[i].ix.indexOf(ci)>=0)return i;return 0}
 function x18_cnt(ixs){var cats=lj_cats(),n=0,t=0;ixs.forEach(function(i){lj_items(cats[i]).forEach(function(x){t++;if(x.own)n++})});return [n,t]}
 function x18_ic(k,s){return gx_svg(k==='st'?'st':k,s)}
-lj_hs=function(){var e=$('#lj-hs');if(!e||!CR)return;var cats=lj_cats(),HS=lj_por()?LJ_HSP:LJ_HS,secs=x18_secs();
- e.innerHTML=secs.map(function(s){var xs=0,ys=0,n=0;s.ix.forEach(function(i){var p=HS[cats[i].k];if(p){xs+=p[0];ys+=p[1];n++}});if(!n)return '';
-  var q=x18_cnt(s.ix),all=q[0]===q[1],sel=GX.lo&&s.ix.indexOf(GX.cat)>=0,col=LJ_COL[cats[s.ix[0]].k]||'#e1e4e8';
-  return '<button type="button" class="lj-h x18s'+(sel?' sel':'')+(all?' all':'')+'" style="left:'+(xs/n)+'%;top:'+(ys/n)+'%;color:'+col+'" data-lj="open" data-c="'+s.ix[0]+'" aria-label="'+cr_h(s.n+': '+s.ix.map(function(i){return cats[i].n}).join(', '))+'">'
-   +x18_ic(s.ic,44)+'<span><b>'+cr_h(s.n)+'</b><small>'+(all?'Tudo comprado ✓':q[0]+'/'+q[1]+' peças')+'</small></span></button>'}).join('')};
+/* posições: porta livre; cada secção no seu sítio (L = deitado, P = em pé); placas das secções por cima */
+var X18_L={rp:[12,31],inj:[23,31],egr:[34,31],q5:[13,57],emb:[24,57],fd:[35,57],tb:[62,30],ic:[75,30],fa:[88,30],ex:[60,57],cat:[70,57],su:[81,57],st:[92,57],pn:[14,93],pt:[26,91],jt:[37,91]};
+var X18_LH=[['mo',23,15],['tr',24,44],['tu',75,14],['es',65,44],['ch',81,44],['st',92,44],['et',26,77]];
+var X18_P={rp:[20,25],inj:[50,25],egr:[80,25],tb:[20,39],ic:[50,39],fa:[80,39],emb:[20,53],q5:[50,53],fd:[80,53],ex:[14,67],cat:[38,67],su:[62,67],st:[86,67],pt:[20,81],pn:[50,81],jt:[80,81]};
+var X18_PH=[['mo',50,18.2],['tu',50,32.2],['tr',50,46.2],['es',26,60.2],['ch',62,60.2],['st',86,60.2],['et',50,74.2]];
+var x18_hs0=lj_hs;lj_hs=function(){x18_hs0();var e=$('#lj-hs');if(!e||!CR)return;var por=lj_por(),H=por?X18_PH:X18_LH,secs=x18_secs(),cats=lj_cats(),btn=e.querySelectorAll('.lj-h'),er=e.getBoundingClientRect();
+ /* o visto passa a cor verde na etiqueta (etiquetas mais curtas) */
+ btn.forEach(function(b){var sp=b.querySelector('span');if(sp&&/ ✓$/.test(sp.textContent)){sp.textContent=sp.textContent.replace(/ ✓$/,'');b.classList.add('x18-ok')}});
+ /* placa de cada secção: centrada nas peças dela e logo acima do ícone mais alto */
+ H.forEach(function(h){var s=secs.filter(function(z){return z.k===h[0]})[0];if(!s)return;var xs=[],tp=1e9;
+  s.ix.forEach(function(i){var b=e.querySelector('.lj-h[data-c="'+i+'"]');if(!b)return;var g=(b.querySelector('svg')||b).getBoundingClientRect();xs.push((g.left+g.right)/2-er.left);tp=Math.min(tp,g.top-er.top)});if(!xs.length)return;
+  var q=x18_cnt(s.ix),all=q[0]===q[1],cx=(Math.min.apply(null,xs)+Math.max.apply(null,xs))/2;
+  e.insertAdjacentHTML('beforeend','<div class="x18-pl'+(all?' all':'')+'" style="left:'+cx+'px;top:'+tp+'px" aria-hidden="true">'+cr_h(s.n)+' <small>'+(all?'✓':q[0]+'/'+q[1])+'</small></div>');x18_fit(e,e.lastElementChild,er)})};
+/* a placa não pode tapar peças, etiquetas nem outras placas: encosta-se aos lados, encolhe e, se ainda assim não couber, não aparece (o painel continua a mostrar as secções) */
+function x18_fit(e,p,er){function hit(){var r=p.getBoundingClientRect();if(r.top<er.top+1)return true;var o=e.querySelectorAll('.lj-h span,.lj-h svg,.x18-pl');for(var i=0;i<o.length;i++){if(o[i]===p)continue;var b=o[i].getBoundingClientRect();if(r.left<b.right-1&&b.left<r.right-1&&r.top<b.bottom-1&&b.top<r.bottom-1)return true}return false}
+ function clamp(){var r=p.getBoundingClientRect(),dx=0;if(r.left<er.left+3)dx=er.left+3-r.left;else if(r.right>er.right-3)dx=er.right-3-r.right;if(dx)p.style.left=(parseFloat(p.style.left)+dx)+'px'}
+ clamp();if(!hit())return;p.classList.add('sm');clamp();if(!hit())return;p.remove()}
 var x18_ui0=lj_ui;lj_ui=function(){x18_ui0();try{x18_pn()}catch(e){console.error(e)}};
 function x18_pn(){var v=$('#v-loja'),pn=$('#lj-pn');if(!v||!pn)return;pn.classList.add('x18');if(!GX.lo)return;
  var sc=$('#lj-sc');pn.style.top=(sc?sc.offsetTop:56)+'px';
@@ -2964,13 +2976,14 @@ function x18_pn(){var v=$('#v-loja'),pn=$('#lj-pn');if(!v||!pn)return;pn.classLi
    return '<button type="button" class="x18-c'+(i===GX.cat?' on':'')+'" data-lj="open" data-c="'+i+'" style="--x18c:'+(LJ_COL[c.k]||'#e1e4e8')+'">'+x18_ic(c.k,18)+'<span>'+cr_h(X18_SH[c.k]||c.n)+(all?' ✓':'')+'</span></button>'}).join('')
   +'</div><button type="button" class="lj-x" data-lj="close" aria-label="Fechar">X</button>';
  var on=sd.querySelector('.on');if(on&&on.scrollIntoView&&lj_por())try{on.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}
-function x18_init(){var st=document.createElement('style');st.textContent=
- /* placas das secções na cena */
- '#lj-hs .lj-h.x18s span{display:block;text-align:center;padding:3px 8px 4px;border-radius:5px;background:#17181c;border:2px solid currentColor;line-height:1.1;white-space:nowrap}'
- +'#lj-hs .lj-h.x18s span b{display:block;color:#fff;font:400 11px "Silkscreen",ui-monospace,monospace}'
- +'#lj-hs .lj-h.x18s span small{display:block;color:#a9b2c1;font:400 13px "VT323",ui-monospace,monospace}'
- +'#lj-hs .lj-h.x18s.all span{border-color:#3ad07a}#lj-hs .lj-h.x18s.all span small{color:#3ad07a}'
- +'#lj-hs .lj-h.x18s.sel span{background:#ff8a1f;border-color:#ff8a1f}#lj-hs .lj-h.x18s.sel span b,#lj-hs .lj-h.x18s.sel span small{color:#17181c}'
+function x18_init(){try{Object.keys(X18_L).forEach(function(k){LJ_HS[k]=X18_L[k]});Object.keys(X18_P).forEach(function(k){LJ_HSP[k]=X18_P[k]})}catch(e){}
+ var st=document.createElement('style');st.textContent=
+ /* placas das secções na cena (só enfeite, não se tocam) */
+ '#lj-hs .x18-pl{position:absolute;transform:translate(-50%,calc(-100% - 5px));pointer-events:none;z-index:2;padding:2px 8px 3px;border-radius:4px;background:#17181c;border-bottom:3px solid #ff8a1f;color:#ff9a3c;font:400 10px "Silkscreen",ui-monospace,monospace;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}'
+ +'#lj-hs .lj-h.x18-ok span{color:#3ad07a}#lj-hs .x18-pl.sm{font-size:8px;padding:1px 5px 2px;border-bottom-width:2px}#lj-hs .x18-pl.sm small{display:none}'
+ +'#lj-hs .x18-pl small{color:#a9b2c1;font:400 13px "VT323",ui-monospace,monospace}#lj-hs .x18-pl.all{border-bottom-color:#3ad07a}#lj-hs .x18-pl.all small{color:#3ad07a}'
+ /* deitado: etiquetas vizinhas desencontradas (substitui a regra do passo 26) */
+ +'@media (orientation:landscape){#v-loja .lj-h[aria-label] span{top:0}#v-loja .lj-h[aria-label="Embraiagem"] span,#v-loja .lj-h[aria-label="Catalisador"] span,#v-loja .lj-h[aria-label^="Kits"] span{position:relative;top:18px}}'
  /* painel: ocupa a loja toda por baixo da barra de cima */
  +'#lj-pn.x18:not([hidden]){position:absolute;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:minmax(0,168px) minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 10px;padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#14161b;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 12px,transparent 12px 24px);animation:x18in .22s ease-out}'
  +'#v-loja #lj-pn.x18:not([hidden]){max-height:none;overflow:hidden;border-top:3px solid #ff8a1f;box-shadow:none}'
@@ -3091,7 +3104,7 @@ var S=[
  {at:'menu',t:'A Garagem',b:'É aqui que vês o carro e montas peças. Toca em <b>Garagem</b>.',hl:'[data-gm=go][data-t=garagem]',go:function(){return hash()==='garagem'}},
  {at:'garagem',t:'Grupos de peças',b:'As peças estão arrumadas por grupos. Toca em <b>Eletrónica</b>.',hl:'[data-gx=grp][data-g="1"]',ev:'[data-gx=grp]'},
  {at:'garagem',t:'Mais peças = mais cv',b:'Cada peça muda a potência (<b>cv</b>) e a força (<b>Nm</b>). Mas as peças <b>compram-se na Loja</b>. Toca em <b>Loja</b>.',hl:'[data-gx=shop],[data-gx=loja]',go:function(){return hash()==='loja'},nx:function(){location.hash='#loja'}},
- {at:'loja',t:'A Loja',b:'Toca na placa <b>Motor</b> e escolhe a <b>ECU</b> (a centralina): é a peça que mais ajuda no início.',hl:'.lj-h[data-c]',pick:'Centralina',go:function(){return !!vis('#lj-pn')}},
+ {at:'loja',t:'A Loja',b:'Toca numa peça da prateleira. Começa pela <b>ECU</b> (a centralina), na secção <b>Motor</b>: é a que mais ajuda no início.',hl:'.lj-h[data-c]',pick:'Centralina',go:function(){return !!vis('#lj-pn')}},
  {at:'loja',t:'Comprar',b:'Aqui vês o que a peça dá (<b>+11 cv</b>) e o preço. Escolhe a <b>Repro conservadora</b> (250 €), toca em <b>Comprar</b> e outra vez para confirmar.',hl:'[data-lj=buy]',go:function(){return own('rp')>1}},
  {at:'loja',t:'Boa compra! 🛒',b:'Comprar não chega: a peça só funciona <b>montada</b>. Vamos à Garagem.',bt:'Ir à Garagem',nx:function(){location.hash='#garagem'}},
  {at:'garagem',t:'Montar',b:'Abre <b>Eletrónica</b>, toca na <b>ECU</b> e depois em <b>Montar</b>.',hl:'[data-gx=fit],[data-gx=cat][data-i="0"],[data-gx=grp][data-g="1"]',go:function(){try{return J().GA.c.rp>0}catch(e){return false}}},
