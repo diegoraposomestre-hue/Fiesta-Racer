@@ -3133,6 +3133,8 @@ show();
 #tu-card.ch .tu-f{justify-content:flex-end;gap:8px}
 #tu-sk2{font:700 12px "Silkscreen",ui-monospace,monospace;color:#fff;background:#2c2e34;border:0;border-radius:6px;padding:8px 12px 10px;box-shadow:inset 0 2px 0 #474a53,inset 0 -4px 0 #18191d;cursor:pointer;min-height:38px}
 #tu-note{margin-top:7px;color:#8c93a0;font-size:13px;line-height:1.2;text-align:right}
+
+#tu-card.nn #tu-note{display:none}
 </style><script>window.TU_CFG={"tema": "azul", "ajuda": "tecnica", "ask": "."};/* ===== Tutorial interativo + Ajuda (config em window.TU_CFG) ===== */
 (function(){
 var CF=window.TU_CFG||{};
@@ -3161,11 +3163,20 @@ var S=[
  {at:'autoestrada',t:'Vamos conduzir 🚗',b:'Deita o telemóvel. Segura <b>ACELERAR</b>.',bt:'Ir à Autoestrada',nx:function(){location.hash='#autoestrada'},go:function(){try{return J().G.cars[0].v>3}catch(e){return false}},top:1},
  {at:'autoestrada',t:'Mudanças',b:CF.facil?'As mudanças são <b>automáticas</b>: o carro muda sozinho. Continua a segurar <b>ACELERAR</b> até chegares à 3.ª!':'Quando a luz do meio ficar <b style="color:#ff5b52">vermelha</b> (ou aparecer MUDA), toca em <b>▲</b> para subir. O ▼ desce. Chega à 3.ª!',hl:'.dr-b[data-k=up]',go:function(){return gear()>=3},top:1},
  {at:'autoestrada',t:'Faixas',b:'Usa <b>◀ Faixa</b> e <b>Faixa ▶</b> para ultrapassar. A berma é só para emergências.',hl:'.ae-l',bt:'Feito',top:1},
- {at:'carreira',t:'Ganhar dinheiro 💶',b:'Em <b>Correr</b> fazes drags (arranque em reta). Escolhe adversários com a etiqueta <b style="color:#3ad07a">Fácil</b> e arranca quando a luz ficar verde.',bt:'Ir à Carreira',nx:function(){location.hash='#carreira'}},
- {at:'carreira',t:'Campanha e Stand',b:'Na <b>Campanha</b> enfrentas bosses, um de cada vez. No <b>Stand</b> compras carros mais rápidos. Na <b>Oficina</b> fazes um turno por dia (+35 €).',bt:'Fixe'},
- {at:'carreira',t:'Motor quente 🔥',b:'Corridas seguidas aquecem o motor e ele rende menos'+(CF.facil?'.':' — perdes mesmo contra os Fáceis.')+' Depois de cada drag vai à <b>Oficina</b>, faz o turno e toca em <b>Dormir</b>: o motor arrefece e aparecem adversários novos.',bt:'Boa dica'},
- {at:'*',t:'Pronto! 🏁',b:'Já sabes o essencial. Se tiveres dúvidas, toca em <b>Ajuda</b> no menu (ou no <b>?</b> lá em cima) e pergunta-me o que quiseres.',hl:'#tu-help-m,#tu-help-b',bt:'Jogar',end:1}
+ {at:'carreira',t:'Ganhar dinheiro 💶',b:'Em <b>Drags</b> corres em reta contra um adversário. Pagas a inscrição e, se ganhares, levas o prémio. Começa pelos da etiqueta <b style="color:#3ad07a">Fácil</b>.',bt:'Ir à Carreira',nx:function(){location.hash='#carreira';setTimeout(function(){tab('drag')},450)},on:function(){tab('drag')},hl:'[data-cr=tab][data-t=drag]'},
+ {at:'carreira',t:'Burnout 🔥',nw:1,b:'Antes do drag aparece <b>Faz o burnout!</b> Segura <b>ACELERAR</b> e mantém o ponteiro no <b style="color:#3ad07a">verde</b>: os pneus aquecem e agarram mais. Se passares do verde, sobreaquecem. No fim o drag começa sozinho.',bt:'Seguinte ›'},
+ {at:'carreira',t:'Arranque 🦶',nw:1,nf:1,b:'Na contagem, <b>segura Embraiagem</b> com um dedo e acelera com outro (acima das 2000 rpm). Quando a luz ficar <b style="color:#3ad07a">verde</b>, <b>tira o dedo</b> da embraiagem.<br>Largar antes = <b style="color:#ff5b52">queima</b> e perdes. Sem segurar, arrancas ao ralenti, mais lento.',bt:'Seguinte ›'},
+ {at:'carreira',t:'Campanha e Stand',b:'Na <b>Campanha</b> enfrentas bosses, um de cada vez. No <b>Stand</b> compras carros mais rápidos.',on:function(){tab('camp')},hl:'[data-cr=tab][data-t=camp]',bt:'Fixe'},
+ {at:'carreira',t:'Oficina 🔧',nw:1,b:'Aqui fazes o <b>Turno</b> (+35 €, uma vez por dia) e <b>Dormes</b> para passar o dia.'+(CF.facil?'':' Só dá para dormir <b>de 15 em 15 minutos reais</b> e há no máximo <b>12 corridas por dia</b>.'),on:function(){tab('of')},hl:'[data-cr=dormir],[data-cr=tab][data-t=of]',bt:'Seguinte ›'},
+ {at:'carreira',t:'Motor quente 🌡️',b:'Corridas seguidas aquecem o motor e ele rende menos'+(CF.facil?'.':' — perdes mesmo contra os Fáceis.')+' Só arrefece quando <b>dormes</b>. Vês o calor na barra de cima.',on:function(){tab('of')},bt:'Boa dica'},
+ {at:'carreira',t:'Combustível ⛽',nw:1,b:'Cada corrida gasta gasóleo, e a Autoestrada também. Vês o depósito aqui na Oficina e atestas na <b>bomba</b>. Sem combustível, não corres.',on:function(){tab('of')},hl:'[data-fu=full],.fu-g',bt:'Seguinte ›'},
+ {at:'carreira',t:'IPO e GNR 🚓',nw:1,nf:1,b:'O Fiesta precisa de <b>IPO</b> (dura 30 dias), aqui na Oficina. Sem catalisador, EGR desligada ou muito fumo: <b>chumba</b>. Podes arriscar <b>100 € ao inspetor</b>.<br>Depois dos drags a <b>GNR</b> pode mandar parar: IPO em atraso ou peças ilegais = <b>multa</b>.',on:function(){tab('of')},hl:'[data-ipo=go]',bt:'Seguinte ›'},
+ {at:'carreira',t:'Vender peças 💰',nw:1,b:'Peças que já não usas vendem-se na <b>Loja</b>: toca numa peça tua que <b>não</b> esteja montada e aparece <b>Vender</b>. Pagam até 40 % do preço novo, menos se estiver gasta.',bt:'Seguinte ›'},
+ {at:'carreira',t:'E ainda… 🎮',nw:1,b:'<b>Metas</b>: objetivos e conquistas.<br><b>Drags → Outros adversários</b>: desafia amigos com um código.<br>No menu: <b>Banco</b> (mede os cv) e <b>Duelo</b> a dois no mesmo telemóvel.',on:function(){tab('mt')},hl:'[data-cr=tab][data-t=mt]',bt:'Fixe'},
+ {at:'*',nw:1,t:'Pronto! 🏁',b:'Já sabes o essencial. Se tiveres dúvidas, toca em <b>Ajuda</b> no menu (ou no <b>?</b> lá em cima) e pergunta-me o que quiseres.',hl:'#tu-help-m,#tu-help-b',bt:'Jogar',end:1}
 ];
+S=S.filter(function(s){return !(CF.facil&&s.nf)});var L=S,KV='jogo-tut-v',TV='2';
+function tab(t){try{var b=document.querySelector('[data-cr=tab][data-t="'+t+'"]');if(b&&!b.classList.contains('sel'))b.click()}catch(e){}}
 var T={i:-1,el:null,ring:null,tm:null,evb:null};
 
 function ui(){
@@ -3174,31 +3185,36 @@ function ui(){
  document.body.appendChild(c);T.el=c;
  var r=document.createElement('div');r.id='tu-ring';document.body.appendChild(r);T.ring=r;
  $('#tu-skip').onclick=function(){end()};$('#tu-sk2').onclick=function(){end()};
- $('#tu-nx').onclick=function(){var s=S[T.i];if(!s)return;if(s.nx&&(hash()!==s.at||!s.go)){s.nx();if(!s.go)next()}else next()};
+ $('#tu-nx').onclick=function(){var s=L[T.i];if(!s)return;if(s.ofr){startNew();return}if(s.nx&&(hash()!==s.at||!s.go)){s.nx();if(!s.go)next()}else next()};
 }
 function show(i){
- ui();T.i=i;var s=S[i];if(!s){end();return}
+ ui();T.i=i;var s=L[i];if(!s){end();return}
  if(s.at!=='*'&&hash()!==s.at&&!s.nx){ /* passo noutro ecrã: leva lá */ location.hash='#'+s.at}
- $('#tu-t').textContent=s.t;$('#tu-b').innerHTML=s.b;$('#tu-n').textContent=(i+1)+'/'+S.length;
+ $('#tu-t').textContent=s.t;$('#tu-b').innerHTML=s.b;$('#tu-n').textContent=(i+1)+'/'+L.length;
  var nb=$('#tu-nx');nb.textContent=s.bt||(s.go||s.ev?'Seguinte ›':'OK');nb.classList.toggle('sec',!s.bt&&!!(s.go||s.ev));
- T.el.classList.toggle('top',!!s.top);T.el.classList.toggle('ch',!!s.choice);T.el.hidden=false;
+ T.el.classList.toggle('top',!!s.top);T.el.classList.toggle('ch',!!s.choice);T.el.classList.toggle('nn',!!s.nonote);$('#tu-sk2').textContent=s.sk||'Saltar tutorial';T.el.hidden=false;
  if(T.evb){document.removeEventListener('click',T.evb,true);T.evb=null}
  if(s.ev){T.evb=function(e){if(e.target.closest&&e.target.closest(s.ev))setTimeout(next,350)};document.addEventListener('click',T.evb,true)}
+ T.sc=0;if(s.on)setTimeout(function(){if(T.i===i)s.on()},hash()===s.at?60:420);
  tick();
 }
 function next(){show(T.i+1)}
-function end(){setDone();T.i=-1;if(T.el)T.el.hidden=true;if(T.ring)T.ring.hidden=true;if(T.evb){document.removeEventListener('click',T.evb,true);T.evb=null}}
+function end(){setDone();try{localStorage.setItem(KV,TV)}catch(e){};L=S;T.i=-1;if(T.el)T.el.hidden=true;if(T.ring)T.ring.hidden=true;if(T.evb){document.removeEventListener('click',T.evb,true);T.evb=null}}
 function tick(){
- if(T.i<0||!T.el)return;var s=S[T.i];
+ if(T.i<0||!T.el)return;var s=L[T.i];
  var racing=hash()==='autoestrada'||hash()==='pista';T.el.classList.toggle('race',racing);
  if(s.go&&s.go()){var j=T.i;setTimeout(function(){if(T.i===j)next()},s.at==='autoestrada'?600:300);return}
  var tg=null;if(s.hl){if(s.pick){tg=document.querySelectorAll('.lj-h');tg=Array.prototype.filter.call(tg,function(e){return new RegExp(s.pick,'i').test(e.getAttribute('aria-label')||'')})[0]||vis('.lj-h')}else{s.hl.split(',').some(function(q){tg=vis(q.trim());return tg})}}
+ if(tg&&!T.sc){var r0=tg.getBoundingClientRect();if(r0.bottom>innerHeight-8||r0.top<0){T.sc=1;try{tg.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}}
  if(tg){var r=tg.getBoundingClientRect(),p=6;T.ring.style.cssText='left:'+(r.left-p)+'px;top:'+(r.top-p)+'px;width:'+(r.width+p*2)+'px;height:'+(r.height+p*2)+'px';T.ring.hidden=false;if(!racing){var cr=T.el.getBoundingClientRect(),ov=!(r.right<cr.left||r.left>cr.right||r.bottom<cr.top||r.top>cr.bottom);if(ov)T.el.classList.toggle('top',(r.top+r.bottom)/2>innerHeight/2)}}else T.ring.hidden=true;
 }
 setInterval(tick,250);window.addEventListener('resize',tick);window.addEventListener('hashchange',function(){setTimeout(tick,120)});
-function start(){show(0)}
+function start(){L=S;show(0)}
+function startNew(){L=S.filter(function(s){return s.nw});show(0)}
+function tv(){try{return localStorage.getItem(KV)===TV}catch(e){return true}}
+function offer(){L=[{at:'menu',t:'Tutorial novo ✨',b:'O jogo tem coisas novas: burnout, embraiagem, Oficina, IPO, combustível, vender peças… Queres ver só os passos novos (1 minuto)?',bt:'Ver o que há de novo',choice:1,nonote:1,sk:'Agora não',ofr:1}];show(0)}
 /* arranca sozinho na 1.ª vez que chega ao menu */
-setInterval(function(){if(!done()&&T.i<0&&hash()==='menu'&&!$('.gm-md:not([hidden])'))start()},600);
+setInterval(function(){if(T.i>=0||hash()!=='menu'||$('.gm-md:not([hidden])'))return;if(!done())start();else if(!tv())offer()},600);
 
 /* ---------- Ajuda (chat) ---------- */
 
@@ -3279,8 +3295,8 @@ var FAQ=[
  [['stand','carro novo','comprar carro','vender','outro carro'],'No Stand compras e vendes carros. Os carros do Stand melhoram-se com Kits Stage 1, 2 e 3 (compram-se na Loja). Escolhes que carro usar na Garagem.'],
  [['stage','kit'],'Os Kits Stage (1, 2, 3) são para os carros do Stand: cada nível dá mais potência e um pouco mais de aderência. Compram-se na Loja com o carro do Stand ativo.'],
  [['saude','revisao','estrago','gasto','desgaste','partiu','partido','avari','reparar','arranjar'],'Correr gasta o motor, o turbo e a embraiagem. Vai a Garagem → Diagnóstico → Saúde para ver o estado e fazer a revisão (custa dinheiro). Motor partido não corre até ser revisto.'],
- [['quente','aquece','temperatura','arrefecer','seguidas','segunda corrida'],'O motor aquece em corridas seguidas e rende menos — até contra os Fáceis perdes. Depois de cada drag vai à Oficina e toca em Dormir: arrefece. O intercooler maior também ajuda.'],
- [['dormir','dia','oficina','turno'],'Na Oficina fazes um turno por dia (+35 €). Dormir passa ao dia seguinte: o motor arrefece e aparecem adversários novos em Correr.'],
+ [['quente','aquece','temperatura','arrefecer','seguidas','segunda corrida'],'O motor aquece em corridas seguidas e rende menos — até contra os Fáceis perdes. Só arrefece quando dormes na Oficina (de 15 em 15 minutos reais), por isso não faças muitas corridas seguidas. O intercooler maior também ajuda.'],
+ [['dormir','dia','oficina','turno'],'Na Oficina fazes um turno por dia (+35 €). Dormir passa ao dia seguinte: o motor arrefece e aparecem adversários novos em Correr. Só dá para dormir de 15 em 15 minutos reais (o botão mostra quanto falta) e há no máximo 12 corridas por dia.'],
  [['autoestrada','faixa','transito','berma','ultrapassar'],'Na Autoestrada conduzes livremente com trânsito. ◀ Faixa e Faixa ▶ mudam de faixa; a berma é só para emergências. Mede o 0-100, os 400 m e o 80-120.'],
  [['travao','travar','parar'],'O TRAVÃO está em baixo à esquerda. Na autoestrada usa-o para não bater no trânsito.'],
  [['ecra inteiro','ecra cheio','fullscreen','deitar','horizontal','vertical'],'Joga com o telemóvel deitado. Em Opções podes ligar o ecrã inteiro; se sair, o primeiro toque volta a pô-lo.'],
@@ -3322,6 +3338,6 @@ function addBtn(){
  var h=hash(),f2=$('#tu-help');f2.hidden=bv||(h==='autoestrada'||h==='pista'||h==='inicio'||h==='menu')}
 addBtn();setInterval(addBtn,300);
 try{if(window.claude&&window.claude.use)window.claude.use('sample').then(function(s){CH.sp=s||null}).catch(function(){})}catch(e){}
-window.__tut={sys:function(){return SYSf()},start:start,show:show,end:end,openHelp:openHelp,step:function(){return T.i}};
+window.__tut={sys:function(){return SYSf()},start:start,startNew:startNew,offer:offer,show:show,end:end,openHelp:openHelp,step:function(){return T.i}};
 })();
 </script><script>if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script></body></html>
