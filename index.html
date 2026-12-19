@@ -831,8 +831,9 @@ GA_P=[
 {k:'cat',n:'Catalisador',p:[1.7,.18],o:[['Original','Catalisador de oxidação: queima o monóxido de carbono e os hidrocarbonetos do escape.'],['Retirado (decat)','Menos contrapressão: ~1 a 2 cv, o turbo enche um pouco mais cedo e o escape fica ~10 °C mais frio. Som mais forte e rouco, mais cheiro a gasóleo. Ilegal e chumba na inspeção.']]},
 {k:'egr',n:'Válvula EGR',p:[.76,.76],o:[['Ligada (de fábrica)','Mete gases de escape na admissão a meio gás para baixar os NOx. Com os anos enche a admissão de carvão.'],['Desligada','Admissão mais limpa e resposta um pouco melhor a meio gás. A fundo quase não muda (aí a EGR já fecha). Mais NOx, ilegal. Sem repro acende a luz do motor e entra em modo de segurança.']]},
 {k:'fd',n:'Relação final',p:[1.32,.3],o:[['Original','Relação de fábrica.'],['Curta (+8 %)','Mais força em cada mudança, mas o diesel corta às 4900 rpm: mudas mais vezes. Ganha um pouco no 0-100 com motor preparado; nos 400 m quase nada. A 120 km/h em 5.ª vai a ~2970 rpm e gasta mais.'],['Longa (−8 %)','Menos rotação: a 120 km/h em 5.ª vai a ~2530 rpm, mais silencioso e gasta menos na autoestrada. Acelera pior.']]},
-{k:'ex',n:'Escape',p:[3.55,.2],o:[['Original','Silencioso intermédio e traseiro de fábrica: discreto.'],['Ponteira desportiva','Só a ponteira: mais grave e um pouco mais alto. Não muda a potência.'],['Linha inox (cat-back)','Silencioso traseiro desportivo em inox: ~1 a 2 % em cima (mais com repro), escape um pouco mais frio. Som grave e rouco a acelerar.'],['Linha completa 63 mm','Sem silenciosos: até ~4 % em cima com repro, perde um pouco abaixo das 1800 rpm. Muito alto, ronca na autoestrada a ~2400 rpm e chumba na inspeção por ruído.']]}],
-GA={c:{rp:0,tb:0,inj:0,ic:0,fa:0,emb:0,su:0,q5:0,cat:0,egr:0,fd:0,ex:0},E:[],cap:230,sel:-1,o0:null,st:null,W:{bi:100,pi:100,tu:100,em:100},H:0,ld:0,ign:0,sv:0,pf:0,mf:1};
+{k:'ex',n:'Escape',p:[3.55,.2],o:[['Original','Silencioso intermédio e traseiro de fábrica: discreto.'],['Ponteira desportiva','Só a ponteira: mais grave e um pouco mais alto. Não muda a potência.'],['Linha inox (cat-back)','Silencioso traseiro desportivo em inox: ~1 a 2 % em cima (mais com repro), escape um pouco mais frio. Som grave e rouco a acelerar.'],['Linha completa 63 mm','Sem silenciosos: até ~4 % em cima com repro, perde um pouco abaixo das 1800 rpm. Muito alto, ronca na autoestrada a ~2400 rpm e chumba na inspeção por ruído.']]},
+{k:'it',n:'Internos do motor',p:[.5,.5],o:[['Originais','Pistões fundidos e bielas de fábrica. Aguentam bem até ~215 Nm; acima disso as bielas e os bronzes gastam-se depressa. Escape acima de ~750 °C queima os pistões.'],['Bielas forjadas','Bielas forjadas em H, parafusos ARP e bronzes reforçados (pistões de origem). Aguentam ~270 Nm sem sofrer. Deixam a Repro à medida ir até +0,5 bar.'],['Internos forjados','Pistões forjados com galeria de óleo, bielas forjadas e bronzes reforçados. Aguentam ~320 Nm e ~810 °C no escape. Deixam a Repro à medida ir até +0,6 bar e +30 % de injeção.']]}],
+GA={c:{rp:0,tb:0,inj:0,ic:0,fa:0,emb:0,su:0,q5:0,cat:0,egr:0,fd:0,ex:0,it:0},E:[],cap:230,sel:-1,o0:null,st:null,W:{bi:100,pi:100,tu:100,em:100},H:0,ld:0,ign:0,sv:0,pf:0,mf:1};
 (function(){var w=load('fiesta-garagem-saude');if(w)['bi','pi','tu','em'].forEach(function(k){if(typeof w[k]==='number')GA.W[k]=Math.max(0,Math.min(100,w[k]))})})();
 (function(){var v=load('fiesta-garagem');if(v)GA_P.forEach(function(q){var n=+v[q.k];if(n>=0&&n<q.o.length)GA.c[q.k]=n})})();
 ga_calc();
@@ -865,7 +866,7 @@ else{for(i=0;i<L;i++){var q3=i/sr,f=5200-3400*q3/1.6,ph=6.283*(5200*q3-1700*q3*q
 var f1=C.createBiquadFilter();f1.type=k==='whistle'?'bandpass':'lowpass';f1.frequency.value=k==='whistle'?3500:1400;f1.Q.value=k==='whistle'?.7:.5;var sN=C.createBufferSource();sN.buffer=b;sN.connect(f1);f1.connect(o);sN.start(t);sN.onended=function(){o.disconnect()}}catch(e){}}
 function ga_wear(thr,rpm,cs,dt){if(GA.ign||thr<.6||ga_dead())return;var g=GA.c,S=GA.S||(GA.S=ga_str()),W=GA.W,o={bi:W.bi,pi:W.pi,tu:W.tu,em:W.em},T,sp,k;GA.ld=performance.now();
 GA.H=Math.min(1,GA.H+dt*thr*(g.rp?(g.ic?.012:.03):.005));T=S.T+(g.ic?8:25)*GA.H;
-if(S.sR>1)W.bi-=1.65*Math.pow(S.sR-1,2)*dt*thr;sp=(T-750)/40;if(sp>0)W.pi-=.15*sp*sp*dt*thr;if(S.sT>1)W.tu-=2*Math.pow(S.sT-1,2)*dt*thr;if(cs)W.em-=3*dt;
+if(S.sR>1)W.bi-=1.65*Math.pow(S.sR-1,2)*dt*thr;sp=(T-(S.pl||750))/40;if(sp>0)W.pi-=.15*sp*sp*dt*thr;if(S.sT>1)W.tu-=2*Math.pow(S.sT-1,2)*dt*thr;if(cs)W.em-=3*dt;
 for(k in o){W[k]=Math.max(0,W[k]);if(W[k]!==o[k])ga_evt(k,o[k],W[k])}
 var now=performance.now();if(now-GA.sv>2000){GA.sv=now;save('fiesta-garagem-saude',W)}}
 setInterval(function(){if(performance.now()-GA.ld>800)GA.H=Math.max(0,GA.H-.02);if(ga_vis()&&GA.c)ga_health()},1000);
@@ -1911,7 +1912,7 @@ function lj_items(cat){var P=cr_P();if(cat.k==='st'){var a=cr_act(P),o=OPP[a.id-
 var q=GA_P[cat.i];return q.o.map(function(o,j){return {n:o[0],d:o[1],pr:CR_PR[q.k][j],own:!!P.own[q.k][j],j:j}}).filter(function(x){return x.j>0})}
 function lj_hs(){var e=$('#lj-hs');if(!e||!CR)return;var cats=lj_cats(),P=cr_P();
 var HS=lj_por()?LJ_HSP:LJ_HS;e.innerHTML=cats.map(function(c,ci){var p=HS[c.k];if(!p)return '';var its=lj_items(c),all=its.every(function(x){return x.own}),sel=GX.lo&&GX.cat===ci;
- return '<button type="button" class="lj-h'+(sel?' sel':'')+'" style="left:'+p[0]+'%;top:'+p[1]+'%;color:'+LJ_COL[c.k]+'" data-lj="open" data-c="'+ci+'" aria-label="'+cr_h(c.n)+'">'+gx_svg(c.k==='st'?'st':c.k,40)+'<span>'+cr_h(({rp:'ECU',tb:'Turbo',inj:'Injetores',ic:'Intercooler',fa:'Filtro',emb:'Embraiagem',su:'Suspensão',q5:'5.ª vel.',fd:'Rel. final',ex:'Linha esc.',cat:'Catalisador',egr:'EGR',st:'Kits Stage'})[c.k]||c.n)+(all?' ✓':'')+'</span></button>'}).join('')}
+ return '<button type="button" class="lj-h'+(sel?' sel':'')+'" style="left:'+p[0]+'%;top:'+p[1]+'%;color:'+LJ_COL[c.k]+'" data-lj="open" data-c="'+ci+'" aria-label="'+cr_h(c.n)+'">'+gx_svg(c.k==='st'?'st':c.k,40)+'<span>'+cr_h(({rp:'ECU',tb:'Turbo',inj:'Injetores',ic:'Intercooler',fa:'Filtro',emb:'Embraiagem',su:'Suspensão',q5:'5.ª vel.',fd:'Rel. final',ex:'Linha esc.',cat:'Catalisador',egr:'EGR',it:'Internos',st:'Kits Stage'})[c.k]||c.n)+(all?' ✓':'')+'</span></button>'}).join('')}
 function lj_ui(){if(!gm_on('loja')||!CR)return;var cats=lj_cats();if(GX.goCat!=null){var gi=0;cats.forEach(function(c,i){if(c.i===GX.goCat)gi=i});GX.cat=gi;GX.sel=Math.max(0,(GX.goSel||1)-1);GX.goCat=null;GX.lo=true}
 GX.cat=(GX.cat+cats.length)%cats.length;lj_hs();var pn=$('#lj-pn');pn.hidden=!GX.lo;$('#v-loja').classList.toggle('lo',!!GX.lo);if(!GX.lo)return;
 var cat=cats[GX.cat],its=lj_items(cat);GX.sel=Math.min(GX.sel,its.length-1);var it=its[GX.sel],P=cr_P(),cf=GX.cf&&Date.now()-GX.cf<5000;
@@ -2527,7 +2528,9 @@ var X6_EXS=[[1,0,0,0],[1.12,3,1,0],[1.3,5,2.5,.45],[1.6,7,4.5,1]];
 CR_PR.ex=[0,90,320,520];
 /* afinação por perfil: b = bar a mais/menos, f = injeção a mais/menos (fração) */
 function x6_all(){var o=load('jogo-afin');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}
-function x6_af(){var o=x6_all()[(CR&&CR.cur)||'Eu'],c=function(v,a,b){v=+v;return isFinite(v)?Math.max(a,Math.min(b,Math.round(v*100)/100)):0};return o?{b:c(o.b,-.2,.4),f:c(o.f,-.1,.2)}:{b:0,f:0}}
+function x6_af(){var o=x6_all()[(CR&&CR.cur)||'Eu'],c=function(v,a,b){v=+v;return isFinite(v)?Math.max(a,Math.min(b,Math.round(v*100)/100)):0};var L=x6_lim();return o?{b:c(o.b,-.2,L.b),f:c(o.f,-.1,L.f)}:{b:0,f:0}}
+/* limites da afinação: os internos forjados deixam ir mais longe */
+function x6_lim(){var i=GA&&GA.c&&GA.c.it||0;return {b:[.4,.5,.6][i]||.4,f:[.2,.25,.3][i]||.2}}
 function x6_setAf(a){var o=x6_all();o[(CR&&CR.cur)||'Eu']=a;save('jogo-afin',o)}
 function x6_on(){return !!(GA.c&&GA.c.rp===3)}
 /* física: a afinação só existe com a centralina reprogramada */
@@ -2561,11 +2564,11 @@ function x6_ui(){var e=document.getElementById('x6-af');if(!e)return;var on=x6_o
  var S=GA.S||(GA.S=ga_str()),pk=ga_pk(ga_eng),T=Math.round(S.T),r=x6_risk(S),
  sl=function(id,lab,v,mn,mx,st,tx){return '<label class="x6-sl"><span>'+lab+' <em id="'+id+'-v">'+tx(v)+'</em></span><input type="range" id="'+id+'" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+v+'"></label>'};
  e.innerHTML='<b>Afinação · Repro à medida</b><small>Mais pressão dá mais ar; mais injeção dá mais força, mas só se houver ar para queimar o gasóleo. O que sobra vira fumo preto e calor nos pistões.</small>'
-  +sl('x6-b','Pressão do turbo',a.b,-.2,.4,.05,function(v){return x6_bt(v)+' bar'})+sl('x6-f','Injeção',a.f,-.1,.2,.05,x6_pt)
+  +sl('x6-b','Pressão do turbo',a.b,-.2,x6_lim().b,.05,function(v){return x6_bt(v)+' bar'})+sl('x6-f','Injeção',a.f,-.1,x6_lim().f,.05,x6_pt)+(GA.c.it===2?'':'<small class="x6-lm">Máximo +'+fm(x6_lim().b,1)+' bar e +'+Math.round(x6_lim().f*100)+' %. '+(GA.c.it?'Com internos forjados completos vai até +0,6 bar e +30 %.':'Com bielas forjadas vai até +0,5 bar; com internos forjados, +0,6 bar.')+'</small>')
   +'<div class="x6-rd"><span>'+Math.round(pk.p)+' cv · '+Math.round(pk.t)+' Nm</span><span>Escape ~'+T+' °C</span><span>Turbo '+Math.round(S.sT*100)+' %</span><span>Bielas '+Math.round(S.sR*100)+' %</span></div>'
   +'<p class="x6-rk '+r[0]+'">'+r[1]+'</p><button type="button" class="btn" data-x6="rst">Repor (0 bar, 0 %)</button>'}
-function x6_risk(S){var bad=[];if(S.T>800)bad.push('pistões (escape a '+Math.round(S.T)+' °C)');else if(S.T>750)bad.push('pistões aquecem');if(S.sT>1)bad.push('turbo acima do limite');if(S.sR>1)bad.push('bielas com binário a mais');if(GA.cap&&ga_pk(ga_eng).t>GA.cap)bad.push('a embraiagem patina');
- if(!bad.length)return ['ok','Seguro: o motor aguenta isto sem gastar mais.'];return [S.T>800||S.sT>1.3||S.sR>1.15?'bad':'mid',(S.T>800||S.sT>1.3?'Perigoso — gasta depressa: ':'Gasta mais depressa: ')+bad.join(', ')+'.']}
+function x6_risk(S){var bad=[];var pl=S.pl||750;if(S.T>pl+50)bad.push('pistões (escape a '+Math.round(S.T)+' °C)');else if(S.T>pl)bad.push('pistões aquecem');if(S.sT>1)bad.push('turbo acima do limite');if(S.sR>1)bad.push('bielas com binário a mais');if(GA.cap&&ga_pk(ga_eng).t>GA.cap)bad.push('a embraiagem patina');
+ if(!bad.length)return ['ok','Seguro: o motor aguenta isto sem gastar mais.'];return [S.T>pl+50||S.sT>1.3||S.sR>1.15?'bad':'mid',(S.T>pl+50||S.sT>1.3?'Perigoso — gasta depressa: ':'Gasta mais depressa: ')+bad.join(', ')+'.']}
 function x6_set(k,v){var a=x6_af();a[k]=+v;x6_setAf(a);ga_upd(false);var b=document.getElementById(k==='b'?'x6-b-v':'x6-f-v');if(b)b.textContent=k==='b'?x6_bt(+v)+' bar':x6_pt(+v);x6_upd()}
 function x6_upd(){var e=document.getElementById('x6-af');if(!e||!x6_on()||DY.tune!==2){x6_ui();return}var S=GA.S||(GA.S=ga_str()),pk=ga_pk(ga_eng),r=x6_risk(S),rd=e.querySelector('.x6-rd'),rk=e.querySelector('.x6-rk');
  if(rd)rd.innerHTML='<span>'+Math.round(pk.p)+' cv · '+Math.round(pk.t)+' Nm</span><span>Escape ~'+Math.round(S.T)+' °C</span><span>Turbo '+Math.round(S.sT*100)+' %</span><span>Bielas '+Math.round(S.sR*100)+' %</span>';if(rk){rk.className='x6-rk '+r[0];rk.textContent=r[1]}}
@@ -3017,7 +3020,7 @@ function x18_init(){try{Object.keys(X18_L).forEach(function(k){LJ_HS[k]=X18_L[k]
 /* ---------- passo 29 (ideias do Duarte): vender peças conforme o estado + saldo nunca negativo ---------- */
 function x19_mt(P,k,j){try{if(GA&&GA.c&&GA.c[k]===j)return true}catch(e){}return !!(P.c&&P.c[k]===j)}
 /* valor de venda: 40 % do preço novo × estado da peça (turbo e embraiagem gastam-se; as outras contam como 100 %) */
-function x19_val(P,k,j){var pr=(CR_PR[k]||[])[j]||0,e=100;try{if(k==='tb')e=P.wp.tu[j];else if(k==='emb')e=P.wp.em[j]}catch(x){}
+function x19_val(P,k,j){var pr=(CR_PR[k]||[])[j]||0,e=100;try{if(k==='tb')e=P.wp.tu[j];else if(k==='emb')e=P.wp.em[j];else if(k==='it'&&P.wp.it){var b=P.wp.it.b[j],q=j===2?P.wp.it.p[2]:null;if(b!=null)e=b;if(q!=null)e=Math.min(e,q)}}catch(x){}
  e=Math.max(0,Math.min(100,e==null?100:e));return {v:Math.max(5,Math.round(pr*.4*e/100/5)*5),e:Math.round(e)}}
 var x19_ui0=lj_ui;lj_ui=function(){x19_ui0();try{x19_pn()}catch(e){console.error(e)}};
 function x19_pn(){if(!GX.lo||!CR)return;var P=cr_P(),cats=lj_cats(),cat=cats[GX.cat];if(!cat||!P.own||!P.own[cat.k])return;var its=lj_items(cat),it=its[GX.sel];if(!it||!it.own)return;
@@ -3053,6 +3056,32 @@ function x20_lb(){if(!x20_on()||!CR)return;var P=cr_P(),f=x20_falta(P);
   e.textContent='Corridas hoje: '+n+'/'+X20.MAX;e.classList.toggle('max',n>=X20.MAX)}}
 function x20_init(){var st=document.createElement('style');st.textContent='.x20-w{opacity:.6}.x20-rd{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:6px;background:#1d1f25;border:2px solid #2c2f37;color:#cfd3d9;font:400 15px "VT323",ui-monospace,monospace;white-space:nowrap}.x20-rd.max{border-color:#e5484d;color:#ff8a8a}';document.head.appendChild(st);
  setInterval(function(){if(location.hash==='#carreira'){try{x20_lb()}catch(e){}}},1000)}
+/* ---------- passo 32: peças novas, parte 1 — internos do motor (bielas e pistões forjados) ---------- */
+/* it: 0 originais · 1 bielas forjadas (pistões de origem) · 2 internos forjados (pistões + bielas) */
+CR_PR.it=[0,650,1500];
+var X21_BL=[1,1.25,1.5],   /* binário que as bielas aguentam, em múltiplos de 215 Nm: ~215, ~270, ~320 Nm */
+    X21_PL=[750,750,810];  /* temperatura de escape a partir da qual os pistões começam a sofrer (°C) */
+/* esforço: as bielas forjadas aguentam mais, por isso o esforço (sR) é relativo ao limite delas; os pistões forjados aguentam mais calor */
+var x21_gs=ga_str;ga_str=function(){var S=x21_gs(),i=GA.c&&GA.c.it||0;S.sR=S.sR/(X21_BL[i]||1);S.pl=X21_PL[i]||750;return S};
+/* cada jogo de bielas e de pistões guarda o seu desgaste (trocar e voltar não deixa o motor novo) */
+function x21_rod(j){return j||0}function x21_pis(j){return j===2?2:0}
+var x21_pk=cr_pick;cr_pick=function(k,j){var c=GA.c[k];
+ if(k!=='it'||!CR)return x21_pk(k,j);
+ var P=cr_P();if(!P.wp)P.wp={};var w=P.wp.it||(P.wp.it={b:{},p:{}}),bi=GA.W.bi,pi=GA.W.pi,ok=x21_pk(k,j);if(!ok)return ok;
+ w.b[x21_rod(c)]=bi;w.p[x21_pis(c)]=pi;
+ if(x21_rod(j)!==x21_rod(c)){var nb=w.b[x21_rod(j)];GA.W.bi=nb==null?100:nb}
+ if(x21_pis(j)!==x21_pis(c)){var np=w.p[x21_pis(j)];GA.W.pi=np==null?100:np}
+ GA.S=null;save('fiesta-garagem-saude',GA.W);if(typeof cr_save==='function')cr_save();return ok};
+/* garagem: grupo Motor e rótulo; loja: secção Motor, ícone, cor e posições */
+(function(){try{GX_GR[0].k.push('it');
+ GX_LB.it='Internos';X18_SH.it='Internos';LJ_COL.it='#d9b56a';
+ GX_IC.it='M2 0h8v2H2zM2 3h8v3H2zM5 6h2v3H5zM3 9h6v3H3zM5 10v1h2v-1z';
+ X18_S[0].c.push('it');
+ /* deitado: a fila do Motor passa a ter 4 peças (a porta continua livre) */
+ X18_L.rp=[9,31];X18_L.inj=[18,31];X18_L.egr=[27,31];X18_L.it=[36,31];X18_LH[0][1]=22.5;
+ /* em pé: a prateleira do Motor fica com 4 peças, como a do Escape */
+ X18_P.rp=[14,25];X18_P.inj=[38,25];X18_P.egr=[62,25];X18_P.it=[86,25];
+ LJ_HS.it=[36,31];LJ_HSP.it=[86,25]}catch(e){}})();
 
 try{cr_init()}catch(e){var crE=document.getElementById('cr');if(crE)crE.textContent='A carreira não arrancou ('+String(e&&e.message).slice(0,90)+').'}
 try{gm_init()}catch(e){console.error(e)}
@@ -3201,7 +3230,7 @@ function show(i){
 function next(){show(T.i+1)}
 function end(){setDone();try{localStorage.setItem(KV,TV)}catch(e){};L=S;T.i=-1;if(T.el)T.el.hidden=true;if(T.ring)T.ring.hidden=true;if(T.evb){document.removeEventListener('click',T.evb,true);T.evb=null}}
 function tick(){
- if(T.i<0||!T.el)return;var s=L[T.i];
+ if(T.i<0||!T.el)return;var s=L[T.i];if(s&&s.ofr&&hash()!=='menu'){T.i=-1;T.el.hidden=true;T.ring.hidden=true;L=S;return}
  var racing=hash()==='autoestrada'||hash()==='pista';T.el.classList.toggle('race',racing);
  if(s.go&&s.go()){var j=T.i;setTimeout(function(){if(T.i===j)next()},s.at==='autoestrada'?600:300);return}
  var tg=null;if(s.hl){if(s.pick){tg=document.querySelectorAll('.lj-h');tg=Array.prototype.filter.call(tg,function(e){return new RegExp(s.pick,'i').test(e.getAttribute('aria-label')||'')})[0]||vis('.lj-h')}else{s.hl.split(',').some(function(q){tg=vis(q.trim());return tg})}}
@@ -3253,7 +3282,8 @@ var FAQ=[
  [['loja','onde compro','comprar pecas'],'As peças compram-se só na Loja de peças: toca na peça na prateleira, vês as opções, o efeito e o preço. Comprar pede dois toques (o 2.º confirma).'],
  [['montar','monto','instalar','colocar','meter peca','nao faz nada','nao mudou'],'Depois de comprar, vai à Garagem, abre o grupo da peça (ex.: Motor), escolhe a opção e toca em Montar. Peça só comprada não faz nada.'],
  [['repro','centralina','ecu','reprogram','mapa'],'A repro reprograma o computador do motor para dar mais força. Conservadora (250 €): mais força e pouco fumo. Agressiva (400 €): mais força ainda, mais calor. Muitas peças só rendem com repro.'],
- [['turbo','hibrido'],'O turbo híbrido (750 €) mete muito mais ar em cima. Mas só rende com repro e injetores maiores — sozinho quase não dá nada.'],
+ [['internos','forjad','biela','pistao','pistoes','bronzes'],'Internos do motor (Loja → Motor): as bielas de origem aguentam ~215 Nm; acima disso gastam-se depressa. Bielas forjadas (650 €) aguentam ~270 Nm. Internos forjados (1500 €: pistões e bielas) aguentam ~320 Nm e mais calor no escape (~810 °C). Não dão cv sozinhos: deixam-te puxar mais sem partir, e a Repro à medida pode ir até +0,5 bar (bielas) ou +0,6 bar e +30 % de injeção (completos). Lembra-te da embraiagem: a reforçada aguenta ~320 Nm.'],
+[['turbo','hibrido'],'O turbo híbrido (750 €) mete muito mais ar em cima. Mas só rende com repro e injetores maiores — sozinho quase não dá nada.'],
  [['injetor','injetores','gasoleo','caudal'],'Os injetores maiores metem mais gasóleo: +15 % (450 €) ou +30 % (650 €). Só funcionam com repro. O turbo híbrido precisa dos de +30 %.'],
  [['intercooler','ar frio'],'O intercooler arrefece o ar que entra no motor: ar frio = mais potência, sobretudo em corridas seguidas. Frontal maior: 280 €.'],
  [['filtro'],'O filtro desportivo (60 €) dá pouco (1 a 4 % com repro) mas faz mais barulho bonito na admissão. Boa primeira compra para treinar.'],
